@@ -536,7 +536,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
       context,
       title: nextBlocked ? 'Block Item for Issue?' : 'Unblock Item?',
       message: nextBlocked
-          ? 'Prevent "${item.itemName}" (${item.itemCode}) from being issued in Stock OUT?'
+          ? 'Prevent "${item.itemName}" (${item.itemCode}) from being issued in Dispatch?'
           : 'Allow "${item.itemName}" (${item.itemCode}) to be issued again?',
       confirmLabel: nextBlocked ? 'Block' : 'Unblock',
       tone: nextBlocked ? ConfirmTone.warning : ConfirmTone.primary,

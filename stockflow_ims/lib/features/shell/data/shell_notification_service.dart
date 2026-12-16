@@ -121,10 +121,10 @@ class ShellNotificationService {
             items.add(
               ShellNotificationItem(
                 dismissKey: 'stockout-${r.requestId}',
-                title: 'Ready to Issue: #${r.requestId}',
-                subtitle: r.purpose ?? 'Approved for Stock OUT',
+                title: 'Ready for Dispatch: #${r.requestId}',
+                subtitle: r.purpose ?? 'Approved · Ready for Dispatch',
                 targetModule: 'stock-out',
-                badgeLabel: 'ISSUE',
+                badgeLabel: 'DISPATCH',
               ),
             );
           }

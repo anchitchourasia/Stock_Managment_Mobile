@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/auth/auth_store.dart';
 import '../../core/network/api_client.dart';
@@ -11,6 +12,7 @@ import '../../shared/widgets/kpi_card.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/stockflow_3d_cube.dart';
 import '../../shared/widgets/stockflow_spline_chart.dart';
+import '../inventory_ops/data/inventory_service.dart';
 import 'data/dashboard_service.dart';
 import 'models/dashboard_models.dart';
 import 'widgets/category_donut_chart.dart';
@@ -31,28 +33,58 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
+  static const String _expiryReconcileTsKey = 'ims_last_expiry_reconcile_ts';
+  static const Duration _expiryReconcileInterval = Duration(minutes: 15);
+
   late final DashboardService _service;
+  late final InventoryOpsService _inventoryService;
 
   DashboardBundle? _bundle;
   bool _isLoading = true;
   String? _error;
   Timer? _refreshTimer;
+  Timer? _reconcileTimer;
+
+  bool get _canAutoReconcileExpired => widget.authStore.hasAnyRole(
+        const ['ADMIN', 'STOREKEEPER', 'AUDITOR'],
+      );
 
   @override
   void initState() {
     super.initState();
     _service = DashboardService(widget.authStore.apiClient);
+    _inventoryService = InventoryOpsService(widget.authStore.apiClient);
+    _maybeAutoReconcileExpired();
     _loadData();
     _refreshTimer = Timer.periodic(
       const Duration(seconds: 10),
       (_) => _loadData(silent: true),
+    );
+    _reconcileTimer = Timer.periodic(
+      _expiryReconcileInterval,
+      (_) => _maybeAutoReconcileExpired(),
     );
   }
 
   @override
   void dispose() {
     _refreshTimer?.cancel();
+    _reconcileTimer?.cancel();
     super.dispose();
+  }
+
+  Future<void> _maybeAutoReconcileExpired() async {
+    if (!_canAutoReconcileExpired) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final nowMs = DateTime.now().millisecondsSinceEpoch;
+      final lastMs = prefs.getInt(_expiryReconcileTsKey) ?? 0;
+      if (nowMs - lastMs < _expiryReconcileInterval.inMilliseconds) return;
+      await prefs.setInt(_expiryReconcileTsKey, nowMs);
+      await _inventoryService.reconcileExpired();
+    } catch (_) {
+      // Silent background reconciliation: ignore transient failures
+    }
   }
 
   Future<void> _loadData({bool silent = false}) async {
@@ -421,8 +453,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
       if (auth.canIssueStock)
         _QuickActionTile(
-          icon: Icons.outbox_rounded,
-          label: 'Stock OUT',
+          icon: Icons.local_shipping_rounded,
+          label: 'Dispatch',
           color: AppTheme.successGreen,
           onTap: () => widget.onNavigateModule('stock-out'),
         ),

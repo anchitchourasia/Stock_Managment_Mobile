@@ -261,7 +261,7 @@ class _StockOutFormScreenState extends State<StockOutFormScreen> {
     final visibleRequests = _filteredRequests;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Issue Stock (FIFO)')),
+      appBar: AppBar(title: const Text('Issue Stock (Dispatch)')),
       body: _isLoadingRequests
           ? const Center(child: CircularProgressIndicator())
           : _error != null

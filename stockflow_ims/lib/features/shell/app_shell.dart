@@ -131,10 +131,10 @@ class _AppShellState extends State<AppShell> {
       if (auth.canIssueStock)
         const _ModuleDestination(
           key: 'stock-out',
-          label: 'Stock OUT',
+          label: 'Dispatch',
           subtitle: 'FIFO issue against approved requests',
-          icon: Icons.outbox_outlined,
-          selectedIcon: Icons.outbox_rounded,
+          icon: Icons.local_shipping_outlined,
+          selectedIcon: Icons.local_shipping_rounded,
           inBottomNav: false,
         ),
       if (auth.canViewAuditLogs)
@@ -419,8 +419,8 @@ class _AppShellState extends State<AppShell> {
                     ),
                   if (auth.canIssueStock)
                     _QuickSheetTile(
-                      icon: Icons.outbox_rounded,
-                      label: 'Stock OUT',
+                      icon: Icons.local_shipping_rounded,
+                      label: 'Dispatch',
                       color: AppTheme.successGreen,
                       onTap: () {
                         Navigator.pop(ctx);

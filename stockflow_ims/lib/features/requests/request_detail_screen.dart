@@ -700,8 +700,8 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
                     _detail!.status == 'PARTIAL')) ...[
               FilledButton.icon(
                 onPressed: _isSubmitting ? null : _openStockOut,
-                icon: const Icon(Icons.outbox_rounded),
-                label: const Text('Issue in Stock OUT'),
+                icon: const Icon(Icons.local_shipping_outlined),
+                label: const Text('Dispatch →'),
               ),
               const SizedBox(height: 10),
             ],

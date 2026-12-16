@@ -655,6 +655,18 @@ All 5 microservices are routed through the API Gateway at **`http://192.168.8.28
 
 
 
+### 2026-12-16 — Session 26: Web UI Parity Sync (`Dispatch`, Auto-Expiry Reconciliation & Trace Modal)
+1. **Terminology Alignment (`Stock OUT` → `Dispatch`):**
+   - Updated user-facing navigation, quick actions, notification badges, item block prompt, and request detail CTA (`Dispatch →`) across `app_shell.dart`, `dashboard_screen.dart`, `catalog_screen.dart`, `request_detail_screen.dart`, `shell_notification_service.dart`, and `stock_out_form_screen.dart`.
+2. **Dashboard Periodic Expired-Batch Reconciliation (`dashboard_screen.dart`):**
+   - Added `_maybeAutoReconcileExpired()` for `ADMIN`, `STOREKEEPER`, and `AUDITOR` on init and every 15 minutes, throttled via `SharedPreferences` (`ims_last_expiry_reconcile_ts`), silently calling `POST /inventory-service/api/v1/stock-in/reconcile-expired`.
+3. **Dispatch Records & Trace Modal (`stock_out_screen.dart`):**
+   - Upgraded from a flat list to **Dispatch Records**:
+     - **4 KPI Cards:** `Requests Dispatched`, `Total Units Issued`, `Total Issued Value`, `Source Batches Used`.
+     - **Scalable Filter Bar:** Search (`Item, Batch ID / QR, Invoice`), `Request ID`, `Emp Code`, `Out Date Range`, and `Clear`.
+     - **Request-Grouped Ledger:** Grouped by `Request ID` (without Dispatch ID), showing combined `Item + Batch + Qty` rows, `Out Date`, `Issued By`, totals, and CSV export (`Export CSV`).
+     - **3-Section Trace Modal (`_DispatchTraceSheet`):** `1. Stock Issued Details`, `2. Dispatched Items & Stock IN Batch Details` (Batch QR, Status, Received/Expiry Dates, Vendor, Invoice, Received/Remaining/Expired Qtys), and `3. Request #<id> & Approval History` (`WorkflowTracker`).
+
 ### 2026-12-16 — Session 25: Palette 06 — Financial Analysis Team Meeting (Balanced Authority & Warmth)
 1. **Color Palette Update (`Palette 06`):**
    - Applied Octet Design's *Serious / Professional — Financial Analysis Team Meeting (Balanced Authority & Warmth)* palette (`#EBECE8`, `#BEB8B0`, `#978978`, `#6D5D46`, `#2D2A2A`, `#07090F`) across `lib/core/theme/app_theme.dart`:
