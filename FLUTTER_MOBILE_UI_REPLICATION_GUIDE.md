@@ -131,8 +131,7 @@
       - `REQUESTER`: Own active/recent requests & returns.
     - Tapping a notification deep-links & auto-dismisses its `dismissKey` (`ims_dismissed_notifs`).
   - **Profile Pill & Menu:** Shows `empName (empCode)`, `deptName · roles`, initials avatar, and Sign Out.
-- **Dashboard Body (Role-Scoped Modes + 30s Auto-Refresh + 15m Auto-Expiry Reconciliation):**
-  - **Periodic Expired-Batch Reconciliation (`maybeAutoReconcileExpired`):** For `ADMIN`, `STOREKEEPER`, and `AUDITOR`, silently triggers `POST /inventory-service/api/v1/stock-in/reconcile-expired` on init and every 15 minutes (throttled via `ims_last_expiry_reconcile_ts`).
+- **Dashboard Body (Role-Scoped Modes + 30s Auto-Refresh):**
   - **Warehouse/Admin Mode** (`ADMIN`, `ITEMISSUER`, `ITEMRECEIVER`, `STOREKEEPER`, `AUDITOR`):
     - **4 KPI Cards:** `Total Inventory Value`, `Total Stock Items`, `Low Stock Alerts`, `Pending Approvals`.
     - **Inventory Value by Category** (Interactive Donut Chart with 2-decimal percentages).
@@ -162,9 +161,9 @@
   - `src/app/shared/excel-export.ts`
 - **UI Features & Labels:**
   - **Filters:** Search (`Item Code`, `Item Name`, `Barcode/QR`), Category dropdown, Cascaded Sub-Category dropdown, Unit dropdown, Status filter (`ALL`, `ACTIVE`, `INACTIVE`, `BLOCKED`, `LOW_STOCK`, `OUT_OF_STOCK`), `In Stock Only` toggle.
-  - **Table / Mobile Card List:** `Item Code`, `Item Name`, `Category / Sub-Category`, `Unit`, `Quantity` (read-only), `Min Stock`, `Cost Price (₹)`, `Last Purchase Price (₹)`, `Status` badge, `Actions` (`View Details & QR`, `Edit` [`ADMIN`], `Block / Unblock for Issue` [`ADMIN`, `STOREKEEPER`] — prompt references `Dispatch`).
+  - **Table / Mobile Card List:** `Item Code`, `ERP Item Code`, `Item Name`, `Category / Sub-Category`, `Unit`, `Quantity` (read-only), `Min Stock`, `Cost Price (₹)`, `Last Purchase Price (₹)`, `Status` badge, `Actions` (`View Details & QR`, `Edit` [`ADMIN`], `Block / Unblock for Issue` [`ADMIN`, `STOREKEEPER`] — prompt references `Dispatch`).
   - **Add / Edit Item Modal (`ADMIN`):**
-    - Fields: `Item Code` (auto-generated `ITM-XXXX`), `Item Name *`, `Category *`, `Sub-Category`, `Unit *`, `Min Stock Level` (2dp), `Auto-Approve Max Qty`, `Standard Cost Price (₹)` (2dp).
+    - Fields: `Item Code` (auto-generated `ITM-XXXX`), `Item Name *`, `Category *`, `Sub-Category`, `Unit *`, `Barcode / External QR Value` (optional), `ERP Item Code` (optional, e.g. `ERP-1001`), `Min Stock Level` (2dp), `Auto-Approve Max Qty`, `Standard Cost Price (₹)` (2dp).
     - **Optimistic Locking (`HIGH-10`):** Sends `version` on `PUT`; on `409 CONCURRENT_MODIFICATION`, displays conflict prompt with `Refresh Item` button.
   - **Category / Sub-Category Modal (`ADMIN`):** Create new categories (`POST /categories`) or sub-categories (`POST /sub-categories`).
   - **Item Detail & QR Modal:** Displays full metadata + `ITEM_CODE` QR preview.
@@ -187,15 +186,21 @@
   - `src/app/shared/qty-validation.ts` (`validateWholeQty`, `validateQty2dp`)
 - **UI Features & Labels:**
   - **Redirect Navigation:** Header button `Stock IN Records →` on `/stock-in` (plus inline `View Stock IN Records →` in the post-submit success banner) and `← Receive Stock` on `/stock-in/records`.
-  - **Receipt Header (`/stock-in`):** `In Date`, `Vendor *` (from `CatalogService.getVendors(true)`), `Invoice No`, `Invoice File` (file picker), `Received By` (logged-in `empCode`).
-  - **Multi-Line Items:** `Item *`, `Quantity In *` (whole integers only, `step="1"`, `min="1"`), `Rate (₹) *` (2dp), `Expiry Date` (optional), `Line Total (₹)`, `+ Add Row` / Remove row, `Grand Total (₹)`.
+  - **Transaction Type Toggle (`/stock-in`):** Initially unselected (`null`) — shows a prompt (`Select Purchase (Vendor) or Store (Baan PO) above to open the Stock IN form`) and hides the form & footer until the user taps either **`Purchase (Vendor)`** (`PURCHASE`) or **`Store (Baan PO)`** (`STORE`):
+    - **`PURCHASE` Mode:**
+      - Header: `In Date`, `Vendor *` (from `CatalogService.getVendors(true)`), `Invoice No`, `Invoice File` (file picker), `Received By` (logged-in `empCode`).
+      - Multi-Line Items: `Item *`, `Quantity In *` (whole integers only, `step="1"`, `min="1"`), `Rate (₹) *` (2dp), `Expiry Date` (optional), `Line Total (₹)`, `+ Add Row` / Remove row, `Grand Total (₹)`.
+    - **`STORE` Mode (Store PO Lookup):**
+      - Lookup inputs: `PO Number *` (`poNo`) + `PO Line Number *` (`poLineNo`) + `Lookup PO` button (`GET /stock-in/store-po/lookup` → `StorePoLookupResponse`).
+      - Displays ERP PO details (`erpItemCode`, `erpItemDesc`, `vendor`, `poQty`, `alreadyReceivedQty`, `remainingPoQty`, `price`, `mapped`, `mappedItemCode`, `mappedItemName`). Blocks submit if `!mapped` or `remainingPoQty <= 0`.
+      - Receipt inputs: `Receive Qty *` (auto-filled to `remainingPoQty`, validated `0 < qty <= remainingPoQty`), `Rate (₹) *` (auto-filled to `price`, `2dp`), `Expiry Date` (optional). Submits with `transactionType: 'STORE'`, `poNumber`, `poLineNumber`, `vendorId: null`, `invoiceNo: null`.
   - **Submit Guard (`MED-14`):** Double-submit guard (`if (submitting()) return;`).
-  - **Stock IN Records List (`/stock-in/records`):** `Stock IN ID`, `In Date`, `Item Code & Name`, `Vendor`, `Received By`, `Qty In`, `Remaining Qty`, `Rate (₹)`, `Total Value (₹)`, `Expiry Date`, `Batch Status` (`ACTIVE` green | `EXPIRED` red + `Expired: <qty>` | `DEPLETED` slate), `Invoice No`, `Batch QR Code` (`<ITEM_CODE>|<STOCK_IN_ID>`), `QR Printed` flag.
+  - **Stock IN Records List (`/stock-in/records`):** `Stock IN ID`, `Transaction Type` (`PURCHASE` | `STORE`), `In Date`, `Item Code & Name`, `Vendor` (falls back to `storeVendor` when `vendorId` is null), `PO Number` / `PO Line`, `Received By`, `Qty In`, `Remaining Qty`, `Rate (₹)`, `Total Value (₹)`, `Expiry Date`, `Batch Status` (`ACTIVE` green | `EXPIRED` red + `Expired: <qty>` | `DEPLETED` slate), `Invoice No`, `Batch QR Code` (`<ITEM_CODE>|<STOCK_IN_ID>`), `QR Printed` flag.
   - **Check Expired Button (`ADMIN`, `STOREKEEPER`, `AUDITOR`):** Triggers `POST /stock-in/reconcile-expired` on demand to quarantine expired batches and refresh the list.
   - **QR Print Preview Modal:** Preview batch QR label and `Mark QR Printed` (`PATCH /stock-in/{id}/qr-printed`).
   - **Scan Dissolve Feedback:** Brief visual highlight pulse on records list when new batches save.
-  - **Export to Excel** button (includes `Batch Status` and `Expired Qty`).
-- **APIs Used (`InventoryService`):** `GET /stock-in`, `POST /stock-in`, `PATCH /stock-in/{stockInId}/qr-printed`, `POST /stock-in/reconcile-expired`.
+  - **Export to Excel** button (includes `Transaction Type`, `PO Number`, `PO Line`, `Batch Status`, and `Expired Qty`).
+- **APIs Used (`InventoryService`):** `GET /stock-in`, `POST /stock-in`, `GET /stock-in/store-po/lookup`, `PATCH /stock-in/{stockInId}/qr-printed`, `POST /stock-in/reconcile-expired`.
 
 ---
 
@@ -230,10 +235,10 @@
     - **4 KPI Cards:** `Requests Dispatched`, `Total Units Issued`, `Total Issued Value (₹)`, `Source Batches Used`.
     - **Scalable Filter Bar (No unbounded dropdowns):** Text search (`Item, Batch ID / QR, Invoice`), compact `Request ID` input, compact `Emp Code` input, `From` / `to` `Out Date` range filter, and `Clear` button.
     - **Request-Grouped Ledger (no Dispatch ID column):** Grouped by `Request ID` (`<id>` + entry count), `Out Date` (single or range), `Dispatched Items & Source Batches` (3-column aligned grid combining same item+batch entries: `Item Name + Code | Batch <id> | Qty <qty>`), `Issued By`, `Total Qty Out`, `Total Value (₹)`, and `Trace` button.
-    - **Stock Transaction Details Modal (`Trace`):**
+    - **Stock Transaction Details Modal (`Trace`):** (Re-fetches request detail if cached status is not `ISSUED` so post-dispatch `ISSUED` / `PARTIAL` status updates immediately)
       1. `1. Stock Issued Details` (`Request ID`, `Out Date`, `Issued By`, `Items Dispatched`, `Total Quantity Out`, `Total Value`)
       2. `2. Dispatched Items & Stock IN Batch Details` (per-item/batch cards with `Batch QR`, `Batch Status`, `Received Date`, `Expiry Date`, `Vendor`, `Invoice No`, `Received By`, `Batch Quantity Received`, `Batch Quantity Remaining`, and `Batch Quantity Expired` when `> 0`)
-      3. `3. Request <id> & Approval History` (Request metadata + shared `WorkflowTrackerComponent`)
+      3. `3. Request <id> & Approval History` (Request metadata + shared `WorkflowTrackerComponent` using `Dispatch` terminology)
     - **Export to Excel** (`dispatch_records.xlsx`, grouped by Request ID without Dispatch ID, enriched with Batch QR, Batch In Date, Expiry, Status, Vendor, Invoice No).
 - **APIs Used (`InventoryService`):** `GET /stock-in/available?itemId=...`, `GET /stock-in`, `GET /stock-out`, `POST /stock-out`.
 
