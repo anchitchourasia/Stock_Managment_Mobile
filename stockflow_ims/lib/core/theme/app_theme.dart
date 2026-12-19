@@ -14,27 +14,43 @@ class ThemeStore extends ChangeNotifier {
 class AppTheme {
   AppTheme._();
 
-  // Palette 06 — Financial Analysis Team Meeting (Balanced Authority & Warmth)
-  // #EBECE8 · #BEB8B0 · #978978 · #6D5D46 · #2D2A2A · #07090F
-  static const Color brandPrimary = Color(0xFF6D5D46); // Mexican Chocolate (Primary CTA, FAB, spline)
-  static const Color brandAccent = Color(0xFF978978); // Curio Brown (Secondary accent & highlights)
-  static const Color umberAccent = Color(0xFF2D2A2A); // Shoe Wax (Deep accents & muted text)
-  static const Color onBrandPrimary = Color(0xFFEBECE8); // Dashing ink on Mexican Chocolate
-  static const Color successGreen = Color(0xFF10B981); // Emerald (semantic success)
-  static const Color warningAmber = Color(0xFF978978); // Curio Brown (pending / low stock)
-  static const Color dangerRed = Color(0xFFE11D48); // Crimson Alert (semantic alert)
-  static const Color pewterBorder = Color(0xFF978978); // Curio Brown borders
-  static const Color slateText = Color(0xFF6D5D46); // Mexican Chocolate metadata
+  // Curated Signature — Calm Midnight Mint & Glacier (synthesized from COLOR_PALETTES.md)
+  // #091417 · #2D2E2B · #50605A · #B9CABE · #9BB3BE · #D5BE99 · #EBF1ED
+  // High-Contrast Black & Crisp White Cards
+  static const Color brandPrimary = Color(0xFF2563EB); // Crisp Royal Blue (Primary CTA, FAB, active tab)
+  static const Color brandAccent = Color(0xFF0284C7); // Ocean Blue (Secondary data accent)
+  static const Color umberAccent = Color(0xFF334155); // Slate (Borders & depth)
+  static const Color onBrandPrimary = Color(0xFFFFFFFF); // Crisp White ink on Blue
+  static const Color successGreen = Color(0xFF059669); // Rich Emerald (semantic success)
+  static const Color warningAmber = Color(0xFFD97706); // Rich Amber (pending / low stock)
+  static const Color dangerRed = Color(0xFFDC2626); // Rich Red (semantic alert)
+  static const Color pewterBorder = Color(0xFF475569); // Readable Slate (card subtitles)
+  static const Color slateText = Color(0xFF475569); // Readable Slate metadata
 
-  static const Color auraLime = Color(0xFF978978); // Curio Brown aura
-  static const Color auraSky = Color(0xFFEBECE8); // Dashing aura
-  static const Color spotlightBg = Color(0xFF07090F); // Narwhal Grey (AppBar, Drawer, Hero)
-  static const Color spotlightBgDeep = Color(0xFF2D2A2A); // Shoe Wax
-  static const Color spotlightPill = Color(0xFF6D5D46); // Mexican Chocolate active pill
-  static const Color paperLight = Color(0xFFEBECE8); // Dashing Card (zero white glare)
-  static const Color canvasLight = Color(0xFFBEB8B0); // Silver Cloud Background (eye-friendly)
-  static const Color paperDark = Color(0xFF2D2A2A); // Shoe Wax Card (fallback)
-  static const Color canvasDark = Color(0xFF07090F); // Narwhal Grey (fallback)
+  static const Color auraLime = Color(0xFF2563EB);
+  static const Color auraSky = Color(0xFF0284C7);
+  static const Color spotlightBg = Color(0xFF0A0A0C); // Pure Near-Black Header & Drawer
+  static const Color spotlightBgDeep = Color(0xFF141418); // Charcoal Dock
+  static const Color spotlightPill = Color(0xFF2563EB); // Royal Blue active pill
+  static const Color paperLight = Color(0xFFFFFFFF); // Crisp Pure White Card
+  static const Color canvasLight = Color(0xFF25232A); // Octet Serious/Professional (#25232A Soft Slate-Charcoal)
+  static const Color paperDark = Color(0xFFFFFFFF); // Crisp Pure White Card
+  static const Color canvasDark = Color(0xFF25232A); // Soft Slate-Charcoal Background
+
+  // Curated Domain Accents (Calm Sand, Glacier, Pine & Mist)
+  static const Color steelBlue = Color(0xFF9BB3BE); // Glacier Steel Blue
+  static const Color steelSlate = Color(0xFF81938A); // Muted Sage
+  static const Color industrialStone = Color(0xFFA7B1B3); // Mirror Mirror
+  static const Color industrialAmber = Color(0xFFD5BE99); // Champagne Sand
+  static const Color industrialBronze = Color(0xFFA5967C); // Warm Sand
+  static const Color industrialEspresso = Color(0xFF50605A); // Deep Pine Slate
+
+  static const Color workplacePlatinum = Color(0xFFEBF1ED); // Frosted Ice White
+  static const Color workplaceSilver = Color(0xFFD4D5D2); // Mist Silver
+  static const Color workplacePewter = Color(0xFFA7B1B3); // Mirror Mirror
+  static const Color workplaceTaupe = Color(0xFF81938A); // Muted Sage
+  static const Color workplaceUmber = Color(0xFF50605A); // Deep Pine Slate
+  static const Color workplaceCharcoal = Color(0xFF161513); // Charcoal
 
   static const List<FontFeature> tabularFigures = [
     FontFeature.tabularFigures(),
@@ -94,20 +110,20 @@ class AppTheme {
       onPrimary: onBrandPrimary,
       secondary: brandAccent,
       onSecondary: onBrandPrimary,
-      onSurface: spotlightBg,
-      onSurfaceVariant: umberAccent,
+      onSurface: const Color(0xFF0F172A),
+      onSurfaceVariant: const Color(0xFF475569),
       surfaceContainerLowest: paperLight,
-      surfaceContainerLow: const Color(0xFFE2E0DB),
-      surfaceContainer: const Color(0xFFD6D2CB),
-      surfaceContainerHigh: canvasLight,
-      surfaceContainerHighest: const Color(0xFFAFA79D),
-      outline: brandAccent.withValues(alpha: 0.45),
-      outlineVariant: brandPrimary.withValues(alpha: 0.35),
+      surfaceContainerLow: const Color(0xFFF8FAFC),
+      surfaceContainer: const Color(0xFFF1F5F9),
+      surfaceContainerHigh: const Color(0xFFE2E8F0),
+      surfaceContainerHighest: const Color(0xFFCBD5E1),
+      outline: const Color(0xFF94A3B8),
+      outlineVariant: const Color(0xFFE2E8F0),
     );
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor: canvasLight,
+      scaffoldBackgroundColor: Colors.transparent,
       appBarTheme: const AppBarTheme(
         backgroundColor: spotlightBg,
         foregroundColor: Colors.white,
@@ -168,7 +184,7 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: const Color(0xFFE2E0DB),
+        fillColor: const Color(0xFFF8FAFC),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide(color: Colors.black.withValues(alpha: 0.10)),
@@ -236,17 +252,28 @@ class AppTheme {
       onSurfaceVariant: pewterBorder,
       surfaceContainerLowest: spotlightBgDeep,
       surfaceContainerLow: spotlightBg,
-      surfaceContainer: const Color(0xFF353233),
-      surfaceContainerHigh: const Color(0xFF4D4847),
-      surfaceContainerHighest: const Color(0xFF5C5A59),
-      outline: const Color(0xFF6D6A6B),
-      outlineVariant: pewterBorder.withValues(alpha: 0.22),
+      surfaceContainer: const Color(0xFF1C2638),
+      surfaceContainerHigh: const Color(0xFF243047),
+      surfaceContainerHighest: const Color(0xFF334155),
+      outline: const Color(0xFF475569),
+      outlineVariant: Colors.white.withValues(alpha: 0.14),
     );
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
       scaffoldBackgroundColor: canvasDark,
       iconTheme: const IconThemeData(color: paperLight),
+      textTheme: const TextTheme(
+        titleLarge: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: paperLight),
+        titleMedium: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: paperLight),
+        titleSmall: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: paperLight),
+        bodyLarge: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w500, color: paperLight),
+        bodyMedium: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: paperLight),
+        bodySmall: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500, color: pewterBorder),
+        labelLarge: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: paperLight),
+        labelMedium: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: pewterBorder),
+        labelSmall: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: pewterBorder),
+      ),
       dividerTheme: DividerThemeData(
         color: pewterBorder.withValues(alpha: 0.22),
         thickness: 1,
@@ -269,14 +296,14 @@ class AppTheme {
         centerTitle: false,
       ),
       cardTheme: CardThemeData(
-        color: paperDark,
-        elevation: 2,
+        color: paperDark.withValues(alpha: 0.90),
+        elevation: 0,
         shadowColor: Colors.black.withValues(alpha: 0.45),
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(22),
           side: BorderSide(
-            color: umberAccent.withValues(alpha: 0.65),
+            color: Colors.white.withValues(alpha: 0.16),
           ),
         ),
       ),

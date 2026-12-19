@@ -113,6 +113,7 @@ class CatalogItem {
     required this.unitId,
     this.vendorId,
     this.barcodeQrValue,
+    this.erpItemCode,
     required this.minStockLevel,
     this.autoApproveMaxQty,
     this.costPrice,
@@ -132,6 +133,7 @@ class CatalogItem {
   final int unitId;
   final String? vendorId;
   final String? barcodeQrValue;
+  final String? erpItemCode;
   final int minStockLevel;
   final int? autoApproveMaxQty;
   final double? costPrice;
@@ -155,6 +157,7 @@ class CatalogItem {
       unitId: (json['unitId'] as num?)?.toInt() ?? 0,
       vendorId: json['vendorId']?.toString(),
       barcodeQrValue: json['barcodeQrValue']?.toString(),
+      erpItemCode: json['erpItemCode']?.toString(),
       minStockLevel: (json['minStockLevel'] as num?)?.toInt() ?? 0,
       autoApproveMaxQty: (json['autoApproveMaxQty'] as num?)?.toInt(),
       costPrice: (json['costPrice'] as num?)?.toDouble(),

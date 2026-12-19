@@ -5,7 +5,8 @@ import '../../core/auth/auth_store.dart';
 import '../../core/network/api_client.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/empty_state_view.dart';
-import '../../shared/widgets/spotlight_tabs.dart';
+import '../../shared/widgets/liquid_glass_bar.dart';
+import '../../shared/widgets/status_filter_dropdown.dart';
 import '../../shared/widgets/status_badge.dart';
 import 'data/request_service.dart';
 import 'models/request_models.dart';
@@ -172,7 +173,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
                   child: Text(
                     '${_requests.length} request(s) loaded',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          color: const Color(0xFFE2E8F0),
                           fontWeight: FontWeight.w600,
                           fontFeatures: AppTheme.tabularFigures,
                         ),
@@ -190,10 +191,13 @@ class _RequestsScreenState extends State<RequestsScreen> {
           Expanded(child: _buildBody()),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _openCreateForm,
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('New Request'),
+      floatingActionButton: Padding(
+        padding: EdgeInsets.only(bottom: LiquidGlassBarInset.of(context)),
+        child: FloatingActionButton.extended(
+          onPressed: _openCreateForm,
+          icon: const Icon(Icons.add_rounded),
+          label: const Text('New Request'),
+        ),
       ),
     );
   }
@@ -201,7 +205,8 @@ class _RequestsScreenState extends State<RequestsScreen> {
   Widget _buildStatusChips() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-      child: SpotlightTabs<String>(
+      child: StatusFilterDropdown<String>(
+        label: 'Request Status Filter',
         selectedValue: _selectedStatus,
         onChanged: (status) {
           if (_selectedStatus == status) return;
@@ -210,7 +215,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
         },
         items: _statuses
             .map(
-              (status) => SpotlightTabItem<String>(
+              (status) => StatusFilterOption<String>(
                 value: status,
                 label: status.replaceAll('_', ' '),
                 count: _counts[status],

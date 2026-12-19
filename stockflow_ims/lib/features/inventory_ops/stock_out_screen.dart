@@ -6,6 +6,7 @@ import '../../core/network/api_client.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/empty_state_view.dart';
 import '../../shared/widgets/kpi_card.dart';
+import '../../shared/widgets/liquid_glass_bar.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/stockflow_loading_skeleton.dart';
 import '../requests/data/request_service.dart';
@@ -356,10 +357,13 @@ class _StockOutScreenState extends State<StockOutScreen> {
     return Scaffold(
       body: _buildBody(),
       floatingActionButton: widget.authStore.canIssueStock
-          ? FloatingActionButton.extended(
-              onPressed: _openIssueForm,
-              icon: const Icon(Icons.local_shipping_rounded),
-              label: const Text('Issue Stock'),
+          ? Padding(
+              padding: EdgeInsets.only(bottom: LiquidGlassBarInset.of(context)),
+              child: FloatingActionButton.extended(
+                onPressed: _openIssueForm,
+                icon: const Icon(Icons.local_shipping_rounded),
+                label: const Text('Issue Stock'),
+              ),
             )
           : null,
     );
@@ -426,16 +430,20 @@ class _StockOutScreenState extends State<StockOutScreen> {
                       'Dispatch Records',
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w800,
+                            color: Colors.white,
                           ),
                     ),
                     Text(
                       'Request-grouped FIFO dispatch ledger & batch trace',
-                      style: Theme.of(context).textTheme.bodySmall,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: const Color(0xFFCBD5E1),
+                          ),
                     ),
                   ],
                 ),
               ),
               TextButton.icon(
+                style: TextButton.styleFrom(foregroundColor: Colors.white),
                 onPressed: groups.isEmpty ? null : () => _copyCsv(groups),
                 icon: const Icon(Icons.download_outlined, size: 18),
                 label: const Text('Export CSV'),
@@ -458,28 +466,28 @@ class _StockOutScreenState extends State<StockOutScreen> {
                 value: '${groups.length}',
                 subtitle: '${filtered.length} batch line(s)',
                 icon: Icons.assignment_turned_in_outlined,
-                accentColor: AppTheme.brandPrimary,
+                accentColor: AppTheme.steelBlue,
               ),
               KpiCard(
                 title: 'Total Units Issued',
                 value: _fmtQty(totalUnits),
                 subtitle: 'FIFO dispatched qty',
                 icon: Icons.local_shipping_outlined,
-                accentColor: AppTheme.successGreen,
+                accentColor: AppTheme.steelSlate,
               ),
               KpiCard(
                 title: 'Total Issued Value',
                 value: '₹${totalValue.toStringAsFixed(0)}',
                 subtitle: 'At batch FIFO rate',
                 icon: Icons.currency_rupee_rounded,
-                accentColor: AppTheme.brandAccent,
+                accentColor: AppTheme.industrialAmber,
               ),
               KpiCard(
                 title: 'Source Batches Used',
                 value: '$uniqueBatches',
                 subtitle: 'Unique Stock IN batches',
                 icon: Icons.qr_code_2_rounded,
-                accentColor: AppTheme.umberAccent,
+                accentColor: AppTheme.industrialBronze,
               ),
             ],
           ),

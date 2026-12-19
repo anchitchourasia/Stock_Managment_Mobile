@@ -59,6 +59,9 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  shaders:
+    - shaders/liquid_glass.frag
+
   assets:
     - assets/images/heg logo.jpg
     - assets/images/heg.png

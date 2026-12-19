@@ -29,6 +29,7 @@ class _CatalogItemFormScreenState extends State<CatalogItemFormScreen> {
 
   final _nameController = TextEditingController();
   final _barcodeController = TextEditingController();
+  final _erpItemCodeController = TextEditingController();
   final _minStockController = TextEditingController(text: '5');
   final _autoApproveController = TextEditingController();
   final _costPriceController = TextEditingController();
@@ -67,6 +68,7 @@ class _CatalogItemFormScreenState extends State<CatalogItemFormScreen> {
   void _applyItemFields(CatalogItem item) {
     _nameController.text = item.itemName;
     _barcodeController.text = item.barcodeQrValue ?? '';
+    _erpItemCodeController.text = item.erpItemCode ?? '';
     _minStockController.text = item.minStockLevel.toString();
     _autoApproveController.text =
         item.autoApproveMaxQty != null ? item.autoApproveMaxQty.toString() : '';
@@ -113,6 +115,7 @@ class _CatalogItemFormScreenState extends State<CatalogItemFormScreen> {
   void dispose() {
     _nameController.dispose();
     _barcodeController.dispose();
+    _erpItemCodeController.dispose();
     _minStockController.dispose();
     _autoApproveController.dispose();
     _costPriceController.dispose();
@@ -294,6 +297,7 @@ class _CatalogItemFormScreenState extends State<CatalogItemFormScreen> {
     final costPrice = double.tryParse(_costPriceController.text.trim());
     final openingQty = int.tryParse(_openingQtyController.text.trim());
     final barcode = _barcodeController.text.trim();
+    final erpCode = _erpItemCodeController.text.trim();
 
     final payload = <String, dynamic>{
       'itemName': _nameController.text.trim(),
@@ -301,6 +305,7 @@ class _CatalogItemFormScreenState extends State<CatalogItemFormScreen> {
       'unitId': _selectedUnitId,
       'vendorId': _selectedVendorId,
       'barcodeQrValue': barcode.isEmpty ? null : barcode,
+      'erpItemCode': erpCode.isEmpty ? null : erpCode,
       'minStockLevel': minStock,
       'autoApproveMaxQty': ?autoApprove,
       'costPrice': costPrice,
@@ -658,6 +663,17 @@ class _CatalogItemFormScreenState extends State<CatalogItemFormScreen> {
                                   decoration: const InputDecoration(
                                     labelText: 'Barcode / QR Value (Optional)',
                                     prefixIcon: Icon(Icons.qr_code_2_rounded),
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                TextFormField(
+                                  controller: _erpItemCodeController,
+                                  textCapitalization:
+                                      TextCapitalization.characters,
+                                  decoration: const InputDecoration(
+                                    labelText: 'ERP Item Code (Optional)',
+                                    hintText: 'e.g., ERP-1001',
+                                    prefixIcon: Icon(Icons.tag_rounded),
                                   ),
                                 ),
                               ],

@@ -6,10 +6,13 @@ import '../../core/auth/auth_store.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/confirm_action_sheet.dart';
 import '../../shared/widgets/count_badge.dart';
+import '../../shared/widgets/glass_card.dart';
+import '../../shared/widgets/liquid_glass_bar.dart';
 import '../../shared/widgets/stockflow_3d_cube.dart';
 import '../audit_logs/audit_logs_screen.dart';
 import '../catalog/catalog_screen.dart';
 import '../dashboard/dashboard_screen.dart';
+import '../home/home_hub_screen.dart';
 import '../inventory_ops/stock_in_screen.dart';
 import '../inventory_ops/stock_out_screen.dart';
 import '../profile/profile_screen.dart';
@@ -55,7 +58,7 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-  String _activeKey = 'dashboard';
+  String _activeKey = 'home';
   late final ShellNotificationService _notificationService;
   List<ShellNotificationItem> _notifications = const [];
   Timer? _pollTimer;
@@ -86,6 +89,14 @@ class _AppShellState extends State<AppShell> {
   List<_ModuleDestination> _buildDestinations() {
     final auth = widget.authStore;
     return [
+      const _ModuleDestination(
+        key: 'home',
+        label: 'Home',
+        subtitle: 'All modules & quick access',
+        icon: Icons.home_outlined,
+        selectedIcon: Icons.home_rounded,
+        inBottomNav: true,
+      ),
       const _ModuleDestination(
         key: 'dashboard',
         label: 'Dashboard',
@@ -480,12 +491,17 @@ class _AppShellState extends State<AppShell> {
         ? Icons.inventory_2_rounded
         : Icons.assignment_rounded;
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final barBg = isDark ? AppTheme.paperDark : AppTheme.paperLight;
-
     return Scaffold(
       key: _scaffoldKey,
+      extendBody: true,
       appBar: AppBar(
+        leading: currentDest.key != 'home'
+            ? IconButton(
+                tooltip: 'Back to Home',
+                onPressed: () => _selectModule('home'),
+                icon: const Icon(Icons.arrow_back_rounded),
+              )
+            : null,
         titleSpacing: 4,
         title: Row(
           children: [
@@ -542,43 +558,37 @@ class _AppShellState extends State<AppShell> {
         ],
       ),
       drawer: _buildWebSidebarDrawer(context, destinations, currentDest.key),
-      body: _buildBody(currentDest.key),
+      body: AmbientGlassBackground(
+        child: LiquidGlassBarInset(
+          bottomInset: 86,
+          child: _buildBody(currentDest.key),
+        ),
+      ),
       bottomNavigationBar: SafeArea(
         top: false,
-        child: Container(
-          margin: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-          height: 66,
-          decoration: BoxDecoration(
-            color: barBg,
-            borderRadius: BorderRadius.circular(28),
-            border: Border.all(
-              color: isDark
-                  ? AppTheme.pewterBorder.withValues(alpha: 0.20)
-                  : AppTheme.pewterBorder.withValues(alpha: 0.55),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.42 : 0.10),
-                blurRadius: 20,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
+        child: LiquidGlassBar(
+          activeIndex: currentDest.key == 'home'
+              ? 0
+              : currentDest.key == 'dashboard'
+                  ? 1
+                  : currentDest.key == secondKey
+                      ? 3
+                      : 4,
           child: Row(
-              children: [
+            children: [
                 _NavSlot(
                   label: 'Home',
                   icon: Icons.home_outlined,
                   selectedIcon: Icons.home_rounded,
-                  selected: currentDest.key == 'dashboard',
-                  onTap: () => _selectModule('dashboard'),
+                  selected: currentDest.key == 'home',
+                  onTap: () => _selectModule('home'),
                 ),
                 _NavSlot(
-                  label: secondLabel,
-                  icon: secondIcon,
-                  selectedIcon: secondSelectedIcon,
-                  selected: currentDest.key == secondKey,
-                  onTap: () => _selectModule(secondKey),
+                  label: 'Dashboard',
+                  icon: Icons.dashboard_outlined,
+                  selectedIcon: Icons.dashboard_rounded,
+                  selected: currentDest.key == 'dashboard',
+                  onTap: () => _selectModule('dashboard'),
                 ),
                 Expanded(
                   child: Center(
@@ -617,11 +627,11 @@ class _AppShellState extends State<AppShell> {
                   ),
                 ),
                 _NavSlot(
-                  label: 'Reports',
-                  icon: Icons.analytics_outlined,
-                  selectedIcon: Icons.analytics_rounded,
-                  selected: currentDest.key == 'reports',
-                  onTap: () => _selectModule('reports'),
+                  label: secondLabel,
+                  icon: secondIcon,
+                  selectedIcon: secondSelectedIcon,
+                  selected: currentDest.key == secondKey,
+                  onTap: () => _selectModule(secondKey),
                 ),
                 _NavSlot(
                   label: 'More',
@@ -630,11 +640,11 @@ class _AppShellState extends State<AppShell> {
                   selected: false,
                   onTap: () => _scaffoldKey.currentState?.openDrawer(),
                 ),
-              ],
-            ),
+            ],
           ),
         ),
-      );
+      ),
+    );
   }
 
   Widget _buildWebSidebarDrawer(
@@ -678,7 +688,7 @@ class _AppShellState extends State<AppShell> {
                         color: AppTheme.brandAccent.withValues(alpha: 0.16),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: const Color(0xFF93C5FD).withValues(alpha: 0.25),
+                          color: AppTheme.brandAccent.withValues(alpha: 0.35),
                         ),
                       ),
                       child: const StockFlow3dCube(size: 34, animate: false),
@@ -920,6 +930,12 @@ class _AppShellState extends State<AppShell> {
 
   Widget _buildBody(String key) {
     switch (key) {
+      case 'home':
+        return HomeHubScreen(
+          authStore: widget.authStore,
+          onNavigateModule: _selectModule,
+          pendingNotifications: _notifications.length,
+        );
       case 'dashboard':
         return DashboardScreen(
           authStore: widget.authStore,
@@ -982,10 +998,8 @@ class _NavSlot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final activeColor = isDark ? AppTheme.brandPrimary : AppTheme.spotlightBg;
-    final inactiveColor = isDark ? AppTheme.pewterBorder : AppTheme.slateText;
-    final color = selected ? activeColor : inactiveColor;
+    final color = selected ? Colors.white : const Color(0x99E2E8F0);
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
     return Expanded(
       child: InkWell(
@@ -993,7 +1007,24 @@ class _NavSlot extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(selected ? selectedIcon : icon, size: 22, color: color),
+            AnimatedContainer(
+              duration: reduceMotion
+                  ? Duration.zero
+                  : const Duration(milliseconds: 360),
+              curve: Curves.easeOutCubic,
+              transform: Matrix4.translationValues(
+                0,
+                selected ? -9.0 : 0.0,
+                0,
+              )..scaleByDouble(
+                  selected ? 1.12 : 1.0,
+                  selected ? 1.12 : 1.0,
+                  1.0,
+                  1.0,
+                ),
+              transformAlignment: Alignment.center,
+              child: Icon(selected ? selectedIcon : icon, size: 22, color: color),
+            ),
             const SizedBox(height: 3),
             Text(
               label,

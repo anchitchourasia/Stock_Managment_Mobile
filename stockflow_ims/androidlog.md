@@ -655,6 +655,170 @@ All 5 microservices are routed through the API Gateway at **`http://192.168.8.28
 
 
 
+### 2026-12-19 — Session 49: Lift Nested `FloatingActionButton`s Above `LiquidGlassBar`
+1. **Root Cause:**
+   - `AppShell` uses `extendBody: true` with `LiquidGlassBar(height: 92)` in `bottomNavigationBar`, so nested `Scaffold`s inside `_buildBody` placed their `FloatingActionButton.extended` (`New Request`, `New Return`, `Add Item`, `Receive Stock`, `Issue Stock`) behind the translucent bottom dock.
+2. **Files Updated:**
+   - `lib/shared/widgets/liquid_glass_bar.dart` — Added `LiquidGlassBarInset` (`InheritedWidget`) exposing `LiquidGlassBarInset.of(context)` (returns `0.0` when pushed standalone outside `AppShell`).
+   - `lib/features/shell/app_shell.dart` — Wrapped `_buildBody(currentDest.key)` in `LiquidGlassBarInset(bottomInset: 86, ...)`.
+   - `lib/features/requests/requests_screen.dart`, `lib/features/returns/returns_screen.dart`, `lib/features/catalog/catalog_screen.dart`, `lib/features/inventory_ops/stock_in_screen.dart`, `lib/features/inventory_ops/stock_out_screen.dart` — Wrapped `FloatingActionButton.extended` in `Padding(padding: EdgeInsets.only(bottom: LiquidGlassBarInset.of(context)), ...)`.
+3. **Verification:**
+   - `flutter analyze`: `No issues found!`
+
+### 2026-12-19 — Session 48: Allow Uncertified / Expired HTTPS Certificates for Company Gateways (`main.dart`)
+1. **Reference `HEG` App Match (`D:\coding\Company-Fullstack new\HEG\lib\main.dart` & `AndroidManifest.xml`):**
+   - Verified `AndroidManifest.xml` in `stockflow_ims` already matches `HEG` (`INTERNET` permission + `android:usesCleartextTraffic="true"`).
+   - Found that `HEG` handles expired/self-signed HTTPS certificates in `lib/main.dart` via `HttpOverrides.global` + `badCertificateCallback`.
+2. **HTTPS Certificate Override (`lib/main.dart`):**
+   - Added `_HegHttpOverrides extends HttpOverrides` and set `HttpOverrides.global = _HegHttpOverrides()` in `main()`, permitting `badCertificateCallback` for `103.85.92.70` and `192.168.9.228`.
+
+### 2026-12-18 — Session 47: Unique `applicationId` (`com.heg.ims.stockflow_ims`) for Separate App Install
+1. **Android Package / Application ID (`android/app/build.gradle.kts`, `AndroidManifest.xml`):**
+   - Changed `namespace` and `applicationId` from `com.example.flutter_demo_app` to `com.heg.ims.stockflow_ims` (matching `com/heg/ims/stockflow_ims/MainActivity.kt`) so Android installs this APK as a separate app instead of prompting to update the existing app.
+   - Updated `android:label` to `"HEG IMS"` in `AndroidManifest.xml` so it is clearly distinguishable on the device launcher.
+
+### 2026-12-18 — Session 46: Switch `ApiConfig` to HTTP Port 80 (`http://103.85.92.70`)
+1. **API Configuration (`lib/core/config/api_config.dart`):**
+   - Added `externalHost = 'http://103.85.92.70'` and pointed `gatewayBaseUrl` to `externalHost` for HTTP port 80 testing.
+   - Verified `android:usesCleartextTraffic="true"` is enabled in `android/app/src/main/AndroidManifest.xml`.
+
+### 2026-12-17 — Session 45: GLSL Fragment Shader Liquid Glass Bottom Bar (`liquid_glass.frag`)
+1. **Custom GLSL Fragment Shader (`shaders/liquid_glass.frag`, `pubspec.yaml`):**
+   - Wrote a Flutter `runtime_effect.glsl` shader computing a rounded-pill SDF Fresnel rim, subtle prismatic edge dispersion, top-arc liquid specular highlight, and gentle caustic sheen (`uSize`, `uTime`), registered under `flutter.shaders` in `pubspec.yaml`.
+2. **`LiquidGlassBar` & `AppShell` (`lib/shared/widgets/liquid_glass_bar.dart`, `app_shell.dart`):**
+   - Created `LiquidGlassBar` layering `FragmentProgram` (`CustomPaint`) over `BackdropFilter(sigmaX: 24, sigmaY: 24)` with reduced-motion awareness and a graceful gradient fallback.
+   - Enabled `extendBody: true` on `AppShell` and wrapped the bottom navigation dock in `LiquidGlassBar`.
+
+### 2026-12-17 — Session 44: Filter Dropdown Label Spacing & Dark-Background Text Visibility
+1. **Shared `StatusFilterDropdown` (`status_filter_dropdown.dart`, `catalog_screen.dart`):**
+   - Moved the filter label above the white `DropdownButtonFormField` with `4px` top spacing and `6px` bottom spacing in crisp `#E2E8F0` light text so it never overlaps the border or disappears against the dark background.
+   - Switched `CatalogScreen` to use `StatusFilterDropdown` for consistency across **Inventory**, **Requests**, **Returns**, **Issue Stock (Dispatch)**, and **Reports**.
+2. **Dark-Background Count Labels (`requests_screen.dart`, `returns_screen.dart`):**
+   - Updated `N request(s) loaded` and `N return(s) loaded` to `#E2E8F0` for clear visibility on the dark gradient background.
+
+### 2026-12-17 — Session 43: `ERP Item Code` & `Store (Baan PO)` Stock IN Mode
+1. **Item Master `ERP Item Code` (`catalog_models.dart`, `catalog_item_form_screen.dart`, `catalog_screen.dart`):**
+   - Added optional `erpItemCode` field to `CatalogItem`, `CatalogItem.fromJson`, and create/update payloads.
+   - Added `ERP Item Code (Optional)` input (`e.g., ERP-1001`) to `CatalogItemFormScreen` and displayed `ERP: <code>` badge & detail row in `CatalogScreen`.
+2. **Stock IN `Store (Baan PO)` Mode (`inventory_models.dart`, `inventory_service.dart`, `stock_in_form_screen.dart`, `stock_in_screen.dart`):**
+   - Added `StorePoLookup` model and `lookupStorePo(poNo, lineNo)` calling `GET /stock-in/store-po/lookup`, plus `transactionType`, `poNumber`, `poLineNumber`, `storeVendor` on `StockInRecord` (with nullable `vendorId`).
+   - Added initial unselected **Transaction Type** toggle (`Purchase (Vendor)` vs `Store (Baan PO)`) in `StockInFormScreen` with prompt until selected, PO Number + PO Line Number lookup, Baan PO details card, `!mapped` / `remainingPoQty <= 0` guard, auto-filled `Receive Qty *` & `Rate (₹) *`, and `STORE` submission.
+   - Updated `StockInScreen` cards and `Copy CSV` to include `Transaction Type`, `PO Number`, `PO Line`, and `Store Vendor`.
+
+### 2026-12-16 — Session 42: Global Background Controller (`MaterialApp.builder`) & Text Visibility Fix
+1. **Unified Global Background Everywhere (`main.dart`, `app_theme.dart`):**
+   - Set `scaffoldBackgroundColor: Colors.transparent` in `AppTheme.light()` so child `Scaffold`s (`StockInScreen`, `StockOutScreen`, `CatalogScreen`, `RequestsScreen`, `ReturnsScreen`, and pushed forms/details) never paint over the global background.
+   - Wrapped `MaterialApp.builder` in `main.dart` with `AmbientGlassBackground`, making `lib/shared/widgets/glass_card.dart` the **single global controller** for every screen's background across the entire app (except `LoginScreen`, which keeps its 9:16 `heg.png` backdrop).
+2. **Dark-Background Text & Button Visibility (`stock_out_screen.dart`, `stock_in_screen.dart`, `audit_logs_screen.dart`, `dashboard_screen.dart`, `request_form_screen.dart`):**
+   - Styled all headers, counters, and buttons sitting directly on the dark gradient background in crisp white (`Colors.white` / `#CBD5E1`) while keeping text inside white `Card`s dark (`#0F172A` / `#475569`).
+
+### 2026-12-16 — Session 41: Two-Tone Gradient Background (`#091417` → `#302722`)
+1. **Two-Color Combo Background (`glass_card.dart`, `COLOR_PALETTES.md`):**
+   - Updated `AmbientGlassBackground` to a smooth top-to-bottom vertical gradient from `#091417` (*Midnight Edition*) through `#1C2326` to `#302722` (*Warm Espresso*) behind crisp `#FFFFFF` cards.
+
+### 2026-12-16 — Session 40: Octet Serious/Professional Background (`#25232A`) + White Cards
+1. **Background Update (`app_theme.dart`, `COLOR_PALETTES.md`):**
+   - Updated `canvasLight` / `canvasDark` from `#000000` to `#25232A` (*Professional Women* from Octet Design's *Serious / Professional* collection) for a softer, low-glare slate-charcoal background behind crisp `#FFFFFF` cards and `#0A0A0C` / `#141418` header/footer.
+
+### 2026-12-16 — Session 39: Pure Black Background (`#000000`) & Crisp White Cards (`#FFFFFF`)
+1. **High-Contrast Black & White System (`app_theme.dart`, `main.dart`, `glass_card.dart`):**
+   - Set `scaffoldBackgroundColor` and `AmbientGlassBackground` to normal pure black (`#000000`), `spotlightBg` (AppBar/Drawer) to `#0A0A0C`, and `spotlightBgDeep` (Bottom Dock) to `#141418`.
+   - Set all `Card`, `GlassCard`, `InputDecoration`, `Dialog`, `BottomSheet`, and `EmptyStateView` surfaces to crisp white (`#FFFFFF`) with `#0F172A` primary ink and `#475569` secondary ink for maximum readability.
+   - Updated Home module icon badges (`home_hub_screen.dart`) to saturated colors (`#2563EB`, `#EA580C`, `#059669`, `#DB2777`, `#D97706`, `#0284C7`, `#7C3AED`, `#E11D48`, `#0D9488`, `#475569`) and styled section headers on the black background in crisp white.
+   - Marked **High-Contrast Pure Black & Crisp White Cards** as Active in `COLOR_PALETTES.md`.
+
+### 2026-12-16 — Session 38: Premium Midnight Velvet & Champagne Gold Polish
+1. **Executive Glass Palette (`app_theme.dart`, `glass_card.dart`):**
+   - Upgraded to **Premium Midnight Velvet & Champagne Gold**: `#0A0D14` (*Midnight Velvet*) canvas, `#111827` (*Deep Slate-Indigo*) header/drawer, `#151D2C` (*Frosted Slate-Glass*) card surfaces, `#E5B869` (*Champagne Gold*) primary CTAs, and `#60A5FA` (*Sapphire Blue*) secondary accents & ambient aura.
+   - Enhanced `GlassCard` specular sheen (`0.11` → `0.035` white frost) and deeper drop shadows (`0.42` alpha).
+2. **Home Module Icon Glows (`home_hub_screen.dart`):**
+   - Enlarged module icon containers to `42×42` with `0.22` alpha colored outer glow so every section tile feels tactile and premium.
+   - Marked **Premium Midnight Velvet & Champagne Gold** as Active in `COLOR_PALETTES.md`.
+
+### 2026-12-16 — Session 37: Unified `StatusFilterDropdown` Across All Filtered Screens
+1. **Created Shared `StatusFilterDropdown<T>` (`lib/shared/widgets/status_filter_dropdown.dart`):**
+   - Reusable full-width dropdown filter displaying all status/section options with live count badges in a single vertical menu without horizontal scrolling or clipped labels.
+2. **Replaced All Remaining `SpotlightTabs`:**
+   - `requests_screen.dart`: `Request Status Filter`
+   - `returns_screen.dart`: `Return Status Filter`
+   - `stock_out_form_screen.dart`: `Request Queue Filter`
+   - `reports_screen.dart`: `Report Section`
+
+### 2026-12-16 — Session 36: Distinct Header/Body Separation & Multi-Color Home Module Combo
+1. **Header vs Background Separation (`app_theme.dart`):**
+   - Updated `spotlightBg` (AppBar/Drawer) to `#162032` (*Deep Navy-Slate*) vs `#091417` (*Midnight Edition*) canvas, and `brandPrimary` to `#E5B869` (*Warm Gold*) with `#9EB9E1` (*Steel Blue*) secondary accent so the top header, bottom dock, and body separate cleanly.
+2. **Multi-Color Glass Module Combo (`home_hub_screen.dart`, `glass_card.dart`):**
+   - Increased `GlassCard` accent radial glow (`0.22` alpha) and colored border (`0.42` alpha).
+   - Assigned distinct, calm combo colors to each module on `HomeHubScreen`: `Dashboard` (`#9EB9E1` Steel Blue), `Requests` (`#F6A242` Warm Marigold), `Inventory` (`#10B981` Emerald), `Returns` (`#C08497` Smoked Mauve), `Stock IN` (`#E5B869` Champagne Gold), `Dispatch` (`#38BDF8` Sky Blue), `Audit Logs` (`#A78BFA` Soft Violet), `Reports` (`#FB923C` Warm Amber-Coral), `Profile` (`#6EE7B7` Mint), `Settings` (`#CBD5E1` Silver).
+
+### 2026-12-16 — Session 35: Inventory Status Filter Dropdown (`catalog_screen.dart`)
+1. **Replaced Horizontal Filter Tabs with Dropdown (`lib/features/catalog/catalog_screen.dart`):**
+   - Replaced the horizontal scrolling `SpotlightTabs` strip with a full-width `DropdownButtonFormField<String>` (**Stock Status Filter**) showing all 6 statuses (`ALL`, `ACTIVE`, `INACTIVE`, `BLOCKED`, `LOW STOCK`, `OUT OF STOCK`) with live count badges in a single vertical menu without horizontal scrolling or clipping.
+
+### 2026-12-16 — Session 34: High-Contrast Typography Boost & Inventory Card Redesign
+1. **Global Font Size & Contrast Upgrade (`app_theme.dart`):**
+   - Brightened `paperLight` (`onSurface`) to `#F8FAFC` and `pewterBorder` / `slateText` (`onSurfaceVariant`) to `#CBD5E1` for effortless readability across all pages (targeting users aged 30–40+).
+   - Added an explicit, larger `TextTheme` to `AppTheme.dark()` (`titleLarge` 22px, `titleMedium` 18px, `titleSmall` 16px, `bodyLarge` 16.5px, `bodyMedium` 15px, `bodySmall` 13.5px, `labelSmall` 12.5px) and brighter card borders (`0.16` alpha).
+2. **Inventory Card Redesign (`catalog_screen.dart`):**
+   - Upgraded `_ItemCard` to `GlassCard` with `18px` bold item names, `ITM-XXXX` code pill, a **3-column high-contrast stat strip** (`Available`, `Min Level`, `Cost Price`), `7px` stock health bar, and clear `Block`/`Edit` actions.
+
+### 2026-12-16 — Session 33: Curated Signature Palette — Calm Midnight Mint & Glacier
+1. **Synthesized Curated Palette (`app_theme.dart`, `category_donut_chart.dart`):**
+   - Cherry-picked the calmest, highest-harmony swatches from `COLOR_PALETTES.md` into one unified palette:
+     - `#091417` (*Midnight Edition*) canvas + `#0E131D` (*Deep Obsidian*) AppBar/Drawer + `#1B2426` (*Pine Charcoal*) glass cards.
+     - `#B9CABE` (*Mint Mist*) primary CTAs/pills, `#9BB3BE` (*Glacier Steel Blue*) secondary accents, `#D5BE99` (*Champagne Sand*) soft warm highlights, `#A7B1B3` (*Mirror Mirror*) / `#50605A` (*Deep Pine Slate*) borders & subtitles, and `#EBF1ED` (*Frosted Ice White*) eye-friendly text.
+   - Harmonized `category_donut_chart.dart` slices and all `HomeHubScreen` & `Dispatch Records` domain accents to use this unified calm system.
+   - Logged **Curated Signature — Calm Midnight Mint & Glacier** as Active in `COLOR_PALETTES.md`.
+
+### 2026-12-16 — Session 32: Domain-Mapped Palettes (`Construction Site` & `Professional Workplace`)
+1. **Palette Tokens (`app_theme.dart`):**
+   - Added named constants for **Construction Site** (`steelBlue #9EB9E1`, `steelSlate #92ACCB`, `industrialStone #99918E`, `industrialAmber #B78747`, `industrialBronze #70594B`, `industrialEspresso #302722`) and **Professional Workplace** (`workplacePlatinum #DBDFE1`, `workplaceSilver #B5BCC1`, `workplacePewter #8D8E8F`, `workplaceTaupe #68625E`, `workplaceUmber #4C3F35`, `workplaceCharcoal #161513`).
+2. **Domain Mapping (`home_hub_screen.dart`, `stock_out_screen.dart`, `audit_logs_screen.dart`):**
+   - **Warehouse & Operations:** `Inventory` (`steelBlue`), `Stock IN` (`industrialAmber`), `Dispatch` (`steelSlate`), `Returns` (`industrialBronze`), and `Dispatch Records` KPI cards use **Construction Site** accents.
+   - **Executive & Governance:** `Audit Logs` (`workplaceSilver`), `Reports` (`workplacePlatinum`), and `Settings` (`workplacePewter`) use **Professional Workplace** monochrome accents.
+
+### 2026-12-16 — Session 31: New Material Request Form Glass Redesign (`request_form_screen.dart`)
+1. **Redesigned `RequestFormScreen` (`lib/features/requests/request_form_screen.dart`):**
+   - Wrapped form in `AmbientGlassBackground` and replaced boxy nested outlined containers with `GlassCard`s.
+   - Replaced truncated `Department` / `Requested By` / `Request Date` boxes with a clean `Request Details` glass header (date pill + full-width metadata lines, zero truncation).
+   - Redesigned each line item into a compact `GlassCard` with an `ITEM #N` badge, full-width `Select Item *` dropdown, and a 2-column `Qty *` + `Remarks (optional)` row.
+
+### 2026-12-16 — Session 30: Palette 07 — Professional Analyzing Financial Data
+1. **Color Palette Update (`app_theme.dart`):**
+   - Applied Octet Design's *Serious / Professional — Professional Analyzing Financial Data* palette (`#B8C7D2` Winter Blizzard, `#A7B1B3` Mirror Mirror, `#8F8578` Schooner, `#565A5A` Carbon Dating, `#353434` Jet, `#091417` Midnight Edition) across the Midnight Glass UI:
+     - `#091417` Midnight Edition canvas + `#0D1B1F` AppBar/Drawer + `#22292B`/`#353434` frosted glass surfaces.
+     - `#B8C7D2` Winter Blizzard primary CTAs, active pills, and spline curve with `#091417` ink, paired with `#8F8578` Schooner warm accents and `#A7B1B3` Mirror Mirror subtitles.
+   - Harmonized `category_donut_chart.dart` and `stockflow_loading_skeleton.dart` (`#22292B` → `#353434`).
+   - Logged Palette 07 as Active in `COLOR_PALETTES.md`.
+
+### 2026-12-16 — Session 29: Dedicated Home Page First (`HomeHubScreen`)
+1. **Home Page First (`lib/features/home/home_hub_screen.dart`):**
+   - Created `HomeHubScreen` as the landing screen after login, featuring the Identity Glass Card (tap → Profile) and **All Menus** (`Dashboard`, `Requests`, `Inventory`, `Returns`, `Stock IN`, `Dispatch`, `Audit Logs`, `Reports`, `Profile`, `Settings`) as interactive `GlassCard` widgets.
+2. **Shell & Navigation (`app_shell.dart`, `dashboard_screen.dart`):**
+   - Set `_activeKey = 'home'` as the default initial route in `AppShell`, added a 1-tap `Back to Home` arrow in the AppBar when inside any module, and updated the bottom frosted glass dock (`Home`, `Dashboard`, Center QR Orb, `Inventory`/`Requests`, `More`).
+   - Removed the duplicate module grid from `DashboardScreen` so `Dashboard` stays focused on KPIs, charts, and alerts.
+
+### 2026-12-16 — Session 28: Option A — Midnight Obsidian Glass Redesign & Home Module Hub
+1. **Midnight Obsidian Glass Theme (`app_theme.dart`, `main.dart`):**
+   - Switched primary app theme to `ThemeMode.dark` (`AppTheme.dark()`) using **Midnight Obsidian Glass**: `#0B0F17` canvas, `#131A24` frosted card surfaces, `#E5B869` Warm Gold primary CTAs, `#38BDF8` Frosted Sky secondary accents, `#10B981` Emerald, `#F59E0B` Amber, `#F43F5E` Coral, `#F4F5F7` Warm Ivory text, and `#94A3B8` Muted Slate subtitles.
+   - Login screen (`lib/features/login/login_screen.dart`) remains untouched.
+2. **Reusable Glass System (`lib/shared/widgets/glass_card.dart`, `app_shell.dart`, `kpi_card.dart`, `spotlight_tabs.dart`):**
+   - Created `AmbientGlassBackground` (subtle Gold/Sky/Emerald radial aura pools) and `GlassCard` (translucent frost gradient, `1px` specular rim, optional `BackdropFilter`, accent glow, tactile press scale).
+   - Wrapped `AppShell` body in `AmbientGlassBackground` and upgraded `KpiCard` and `SpotlightTabs` to native glass widgets.
+3. **Home Page = All Sections Glass Widget Hub (`dashboard_screen.dart`):**
+   - Added `_buildWorkspaceGlassGrid` (`All Modules`) displaying every role-accessible section (`Inventory`, `Requests`, `Returns`, `Stock IN`, `Dispatch`, `Reports`, `Audit Logs`, `Profile`) as interactive `GlassCard` widgets with live counts/subtitles and 1-tap navigation.
+   - Updated `COLOR_PALETTES.md` (marked Option A as Active).
+
+### 2026-12-16 — Session 27: Executive Glass & Stone UI Polish
+1. **Crisp Low-Glare Surface Hierarchy (`app_theme.dart`):**
+   - Refined `canvasLight` to `#E4E2DD` (Soft Warm Stone) and `paperLight` to `#F6F5F1` (Crisp Warm Ivory) with `#ECEAE5` input fills and `#D3CFC7` subtle borders so cards, buttons, and typography separate cleanly with zero white glare.
+2. **True Frosted Glass Bottom Navigation (`app_shell.dart`):**
+   - Added `ClipRRect` + `BackdropFilter(sigmaX: 18, sigmaY: 18)` frosted glass blur (`0.86` alpha) and specular `1.1px` highlight border on the floating bottom navigation pill.
+   - Replaced legacy blue drawer icon border with `AppTheme.brandAccent`.
+3. **Scannable Components (`status_badge.dart`, `kpi_card.dart`):**
+   - Added `6px` status indicator dots and subtle `1px` borders to `StatusBadge` pills for instant readability.
+   - Increased `KpiCard` padding and icon badge sizing (`34x34`) for cleaner mobile hierarchy.
+
 ### 2026-12-16 — Session 26: Web UI Parity Sync (`Dispatch`, Auto-Expiry Reconciliation & Trace Modal)
 1. **Terminology Alignment (`Stock OUT` → `Dispatch`):**
    - Updated user-facing navigation, quick actions, notification badges, item block prompt, and request detail CTA (`Dispatch →`) across `app_shell.dart`, `dashboard_screen.dart`, `catalog_screen.dart`, `request_detail_screen.dart`, `shell_notification_service.dart`, and `stock_out_form_screen.dart`.

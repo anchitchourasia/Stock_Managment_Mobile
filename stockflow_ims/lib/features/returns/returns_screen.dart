@@ -5,7 +5,8 @@ import '../../core/auth/auth_store.dart';
 import '../../core/network/api_client.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/empty_state_view.dart';
-import '../../shared/widgets/spotlight_tabs.dart';
+import '../../shared/widgets/liquid_glass_bar.dart';
+import '../../shared/widgets/status_filter_dropdown.dart';
 import '../../shared/widgets/status_badge.dart';
 import 'data/return_service.dart';
 import 'models/return_models.dart';
@@ -171,7 +172,7 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
                   child: Text(
                     '${_returns.length} return(s) loaded',
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
+                      color: const Color(0xFFE2E8F0),
                       fontWeight: FontWeight.w600,
                       fontFeatures: AppTheme.tabularFigures,
                     ),
@@ -187,7 +188,8 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: SpotlightTabs<String>(
+            child: StatusFilterDropdown<String>(
+              label: 'Return Status Filter',
               selectedValue: _selectedStatus,
               onChanged: (status) {
                 if (_selectedStatus != status) {
@@ -197,9 +199,9 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
               },
               items: _statuses
                   .map(
-                    (status) => SpotlightTabItem<String>(
+                    (status) => StatusFilterOption<String>(
                       value: status,
-                      label: status,
+                      label: status.replaceAll('_', ' '),
                       count: _counts[status],
                       alertCount: status == 'SUBMITTED' || status == 'RECEIVED',
                     ),
@@ -316,10 +318,13 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _openForm,
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('New Return'),
+      floatingActionButton: Padding(
+        padding: EdgeInsets.only(bottom: LiquidGlassBarInset.of(context)),
+        child: FloatingActionButton.extended(
+          onPressed: _openForm,
+          icon: const Icon(Icons.add_rounded),
+          label: const Text('New Return'),
+        ),
       ),
     );
   }

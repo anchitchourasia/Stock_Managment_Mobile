@@ -5,7 +5,7 @@ import '../../core/auth/auth_store.dart';
 import '../../core/network/api_client.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/empty_state_view.dart';
-import '../../shared/widgets/spotlight_tabs.dart';
+import '../../shared/widgets/status_filter_dropdown.dart';
 import '../requests/data/request_service.dart';
 import '../requests/models/request_models.dart';
 import 'data/inventory_service.dart';
@@ -275,23 +275,24 @@ class _StockOutFormScreenState extends State<StockOutFormScreen> {
               : ListView(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
                   children: [
-                    SpotlightTabs<String>(
+                    StatusFilterDropdown<String>(
+                      label: 'Request Queue Filter',
                       selectedValue: _statusFilter,
                       onChanged: (v) => setState(() => _statusFilter = v),
                       items: [
-                        SpotlightTabItem(
+                        StatusFilterOption(
                           value: 'ALL',
-                          label: 'All',
+                          label: 'All Approved / Partial',
                           count: _approvedRequests.length,
                         ),
-                        SpotlightTabItem(
+                        StatusFilterOption(
                           value: 'APPROVED',
                           label: 'Approved',
                           count: approvedCount,
                         ),
-                        SpotlightTabItem(
+                        StatusFilterOption(
                           value: 'PARTIALLY_ISSUED',
-                          label: 'Partial',
+                          label: 'Partially Issued',
                           count: partialCount,
                         ),
                       ],

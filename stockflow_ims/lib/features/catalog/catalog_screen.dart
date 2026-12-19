@@ -9,8 +9,10 @@ import '../../core/network/api_client.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/confirm_action_sheet.dart';
 import '../../shared/widgets/empty_state_view.dart';
-import '../../shared/widgets/spotlight_tabs.dart';
+import '../../shared/widgets/glass_card.dart';
+import '../../shared/widgets/liquid_glass_bar.dart';
 import '../../shared/widgets/status_badge.dart';
+import '../../shared/widgets/status_filter_dropdown.dart';
 import '../../shared/widgets/stockflow_loading_skeleton.dart';
 import 'catalog_item_form_screen.dart';
 import 'data/catalog_service.dart';
@@ -509,6 +511,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
               const SizedBox(height: 14),
               _DetailRow('Category', catName ?? '—'),
               _DetailRow('Sub-Category', sub?.name ?? '—'),
+              if (item.erpItemCode != null && item.erpItemCode!.isNotEmpty)
+                _DetailRow('ERP Item Code', item.erpItemCode!),
               _DetailRow('Unit', unitCode),
               _DetailRow('Stock Qty', '${item.quantity ?? 0} $unitCode'),
               _DetailRow('Min Stock Level', '${item.minStockLevel} $unitCode'),
@@ -634,22 +638,21 @@ class _CatalogScreenState extends State<CatalogScreen> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
-            child: SpotlightTabs<String>(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: StatusFilterDropdown<String>(
+              label: 'Stock Status Filter',
               selectedValue: _selectedFilter,
               onChanged: (val) => setState(() => _selectedFilter = val),
-              items: _filters
-                  .map(
-                    (f) => SpotlightTabItem<String>(
-                      value: f,
-                      label: f.replaceAll('_', ' '),
-                      count: _countForFilter(f),
-                      alertCount: f == 'LOW_STOCK' ||
-                          f == 'OUT_OF_STOCK' ||
-                          f == 'BLOCKED',
-                    ),
-                  )
-                  .toList(),
+              items: _filters.map((f) {
+                return StatusFilterOption<String>(
+                  value: f,
+                  label: f.replaceAll('_', ' '),
+                  count: _countForFilter(f),
+                  alertCount: f == 'LOW_STOCK' ||
+                      f == 'OUT_OF_STOCK' ||
+                      f == 'BLOCKED',
+                );
+              }).toList(),
             ),
           ),
           Expanded(
@@ -729,10 +732,13 @@ class _CatalogScreenState extends State<CatalogScreen> {
         ],
       ),
       floatingActionButton: auth.canManageCatalog
-          ? FloatingActionButton.extended(
-              onPressed: () => _openForm(),
-              icon: const Icon(Icons.add_rounded),
-              label: const Text('Add Item'),
+          ? Padding(
+              padding: EdgeInsets.only(bottom: LiquidGlassBarInset.of(context)),
+              child: FloatingActionButton.extended(
+                onPressed: () => _openForm(),
+                icon: const Icon(Icons.add_rounded),
+                label: const Text('Add Item'),
+              ),
             )
           : null,
     );
@@ -786,137 +792,235 @@ class _CatalogItemCard extends StatelessWidget {
             ? AppTheme.warningAmber
             : AppTheme.successGreen;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
+    return GlassCard(
+      onTap: onTap,
+      accentColor: healthColor,
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.itemName,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Text(
-                          item.itemName,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppTheme.brandPrimary.withValues(alpha: 0.16),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            item.itemCode,
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppTheme.brandPrimary,
+                              fontFeatures: AppTheme.tabularFigures,
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${item.itemCode} • $unitCode'
-                          '${subCategoryName != null ? ' • $subCategoryName' : ''}',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                            fontFeatures: AppTheme.tabularFigures,
+                        if (item.erpItemCode != null &&
+                            item.erpItemCode!.isNotEmpty)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppTheme.brandAccent.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              'ERP: ${item.erpItemCode!}',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: AppTheme.brandAccent,
+                                fontFeatures: AppTheme.tabularFigures,
+                              ),
+                            ),
                           ),
-                        ),
+                        if (subCategoryName != null)
+                          Text(
+                            subCategoryName!,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
                       ],
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  StatusBadge(status: statusLabel),
-                ],
-              ),
-              if (item.quantity != null) ...[
-                const SizedBox(height: 10),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(999),
-                  child: LinearProgressIndicator(
-                    value: healthRatio,
-                    minHeight: 5,
-                    backgroundColor: scheme.surfaceContainerHighest,
-                    valueColor: AlwaysStoppedAnimation<Color>(healthColor),
-                  ),
-                ),
-              ],
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 14,
-                runSpacing: 6,
-                children: [
-                  if (item.quantity != null)
-                    _MetricChip(
-                      icon: Icons.inventory_2_outlined,
-                      label: 'Stock: ${item.quantity} $unitCode',
-                    ),
-                  _MetricChip(
-                    icon: Icons.warning_amber_rounded,
-                    label: 'Min: ${item.minStockLevel}',
-                  ),
-                  if (item.costPrice != null)
-                    _MetricChip(
-                      icon: Icons.currency_rupee_rounded,
-                      label: item.costPrice!.toStringAsFixed(2),
-                    ),
-                  if (vendorName != null)
-                    _MetricChip(
-                      icon: Icons.storefront_outlined,
-                      label: vendorName!,
-                    ),
-                ],
-              ),
-              if (canEdit || canBlock) ...[
-                const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    if (canBlock)
-                      TextButton.icon(
-                        onPressed: onToggleBlock,
-                        icon: Icon(
-                          item.blockedForIssue
-                              ? Icons.lock_open_rounded
-                              : Icons.block_rounded,
-                          size: 18,
-                        ),
-                        label: Text(item.blockedForIssue ? 'Unblock' : 'Block'),
-                      ),
-                    if (canEdit)
-                      TextButton.icon(
-                        onPressed: onEdit,
-                        icon: const Icon(Icons.edit_outlined, size: 18),
-                        label: const Text('Edit'),
-                      ),
                   ],
                 ),
-              ],
+              ),
+              const SizedBox(width: 8),
+              StatusBadge(status: statusLabel),
             ],
           ),
-        ),
+          const SizedBox(height: 12),
+          // 3-Column High-Contrast Stat Strip
+          Row(
+            children: [
+              Expanded(
+                child: _StatCell(
+                  label: 'Available',
+                  value: item.quantity != null
+                      ? '${_fmtNum(item.quantity!)} $unitCode'
+                      : '—',
+                  valueColor: healthColor,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _StatCell(
+                  label: 'Min Level',
+                  value: _fmtNum(item.minStockLevel),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _StatCell(
+                  label: 'Cost Price',
+                  value: item.costPrice != null
+                      ? '₹${item.costPrice!.toStringAsFixed(2)}'
+                      : '—',
+                ),
+              ),
+            ],
+          ),
+          if (item.quantity != null) ...[
+            const SizedBox(height: 12),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: LinearProgressIndicator(
+                value: healthRatio,
+                minHeight: 7,
+                backgroundColor: Colors.white.withValues(alpha: 0.10),
+                valueColor: AlwaysStoppedAnimation<Color>(healthColor),
+              ),
+            ),
+          ],
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Icon(
+                Icons.qr_code_2_rounded,
+                size: 16,
+                color: scheme.onSurfaceVariant,
+              ),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  vendorName != null ? vendorName! : 'Tap for QR & details',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              if (canBlock)
+                TextButton.icon(
+                  onPressed: onToggleBlock,
+                  icon: Icon(
+                    item.blockedForIssue
+                        ? Icons.lock_open_rounded
+                        : Icons.block_rounded,
+                    size: 18,
+                  ),
+                  label: Text(
+                    item.blockedForIssue ? 'Unblock' : 'Block',
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              if (canEdit)
+                TextButton.icon(
+                  onPressed: onEdit,
+                  icon: const Icon(Icons.edit_outlined, size: 18),
+                  label: const Text(
+                    'Edit',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }
+
+  String _fmtNum(num v) =>
+      v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(2);
 }
 
-class _MetricChip extends StatelessWidget {
-  const _MetricChip({required this.icon, required this.label});
+class _StatCell extends StatelessWidget {
+  const _StatCell({
+    required this.label,
+    required this.value,
+    this.valueColor,
+  });
 
-  final IconData icon;
   final String label;
+  final String value;
+  final Color? valueColor;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 14, color: scheme.onSurfaceVariant),
-        const SizedBox(width: 4),
-        Text(
-          label,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: scheme.onSurfaceVariant,
-                fontFeatures: AppTheme.tabularFigures,
-              ),
-        ),
-      ],
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: valueColor ?? theme.colorScheme.onSurface,
+              fontFeatures: AppTheme.tabularFigures,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

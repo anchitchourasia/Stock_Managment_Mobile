@@ -3,7 +3,9 @@ import 'package:flutter/services.dart';
 
 import '../../core/auth/auth_store.dart';
 import '../../core/network/api_client.dart';
+import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/empty_state_view.dart';
+import '../../shared/widgets/glass_card.dart';
 import '../requests/data/request_service.dart';
 import '../requests/models/request_models.dart';
 import 'data/inventory_service.dart';
@@ -38,16 +40,26 @@ class StockInFormScreen extends StatefulWidget {
 class _StockInFormScreenState extends State<StockInFormScreen> {
   final _formKey = GlobalKey<FormState>();
   final _invoiceController = TextEditingController();
+  final _poNumberController = TextEditingController();
+  final _poLineController = TextEditingController();
+  final _storeQtyController = TextEditingController();
+  final _storeRateController = TextEditingController();
 
   late final InventoryOpsService _invService;
   late final RequestService _lookupService;
 
+  String? _transactionType; // null | 'PURCHASE' | 'STORE'
   List<CatalogLookupItem> _items = const [];
   List<VendorLookup> _vendors = const [];
   final List<_ReceiveLine> _lines = [_ReceiveLine()];
 
   int? _vendorId;
   late String _inDate;
+  String? _storeExpiryDate;
+  StorePoLookup? _storePo;
+  bool _isLookingUpPo = false;
+  String? _poLookupError;
+
   bool _isLoadingLookups = true;
   bool _isSubmitting = false;
   String? _lookupError;
@@ -64,6 +76,10 @@ class _StockInFormScreenState extends State<StockInFormScreen> {
   @override
   void dispose() {
     _invoiceController.dispose();
+    _poNumberController.dispose();
+    _poLineController.dispose();
+    _storeQtyController.dispose();
+    _storeRateController.dispose();
     for (final l in _lines) {
       l.dispose();
     }
@@ -121,10 +137,108 @@ class _StockInFormScreenState extends State<StockInFormScreen> {
     }
   }
 
+  Future<void> _lookupStorePo() async {
+    final poNo = _poNumberController.text.trim();
+    final lineNo = _poLineController.text.trim();
+    if (poNo.isEmpty || lineNo.isEmpty) {
+      _showSnack('Enter both PO Number and PO Line Number.');
+      return;
+    }
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _isLookingUpPo = true;
+      _poLookupError = null;
+      _storePo = null;
+    });
+    try {
+      final res = await _invService.lookupStorePo(poNo: poNo, lineNo: lineNo);
+      if (!mounted) return;
+      setState(() {
+        _storePo = res;
+        _storeQtyController.text = res.remainingPoQty > 0
+            ? (res.remainingPoQty == res.remainingPoQty.roundToDouble()
+                ? res.remainingPoQty.toInt().toString()
+                : res.remainingPoQty.toStringAsFixed(2))
+            : '';
+        _storeRateController.text = res.price.toStringAsFixed(2);
+        _isLookingUpPo = false;
+      });
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _poLookupError = e.message;
+        _isLookingUpPo = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _poLookupError = e.toString();
+        _isLookingUpPo = false;
+      });
+    }
+  }
+
   Future<void> _submit() async {
-    if (_isSubmitting) return;
+    if (_isSubmitting || _transactionType == null) return;
     FocusScope.of(context).unfocus();
     if (!(_formKey.currentState?.validate() ?? false)) return;
+
+    if (_transactionType == 'STORE') {
+      final po = _storePo;
+      if (po == null) {
+        _showSnack('Lookup a valid Store PO first.');
+        return;
+      }
+      if (!po.mapped || po.mappedItemId == null) {
+        _showSnack('ERP item is not mapped to any catalog item.');
+        return;
+      }
+      if (po.remainingPoQty <= 0) {
+        _showSnack('No remaining PO quantity to receive.');
+        return;
+      }
+      final qty = double.tryParse(_storeQtyController.text.trim());
+      final rate = double.tryParse(_storeRateController.text.trim());
+      if (qty == null || qty <= 0 || qty > po.remainingPoQty) {
+        _showSnack(
+          'Receive Qty must be > 0 and <= ${po.remainingPoQty}.',
+        );
+        return;
+      }
+      if (rate == null || rate < 0) {
+        _showSnack('Rate must be >= 0.');
+        return;
+      }
+      setState(() => _isSubmitting = true);
+      try {
+        await _invService.receiveStock(
+          inDate: _inDate,
+          vendorId: null,
+          invoiceNo: null,
+          transactionType: 'STORE',
+          poNumber: _poNumberController.text.trim(),
+          poLineNumber: _poLineController.text.trim(),
+          items: [
+            {
+              'itemId': po.mappedItemId,
+              'quantity': qty,
+              'rate': rate,
+              if (_storeExpiryDate != null) 'expiryDate': _storeExpiryDate,
+            },
+          ],
+        );
+        if (!mounted) return;
+        Navigator.pop(context, true);
+      } on ApiException catch (e) {
+        _showSnack(e.message);
+      } catch (e) {
+        _showSnack(e.toString());
+      } finally {
+        if (mounted) setState(() => _isSubmitting = false);
+      }
+      return;
+    }
+
     if (_vendorId == null) {
       _showSnack('Please select a vendor.');
       return;
@@ -158,8 +272,9 @@ class _StockInFormScreenState extends State<StockInFormScreen> {
     try {
       await _invService.receiveStock(
         inDate: _inDate,
-        vendorId: _vendorId!,
+        vendorId: _vendorId,
         invoiceNo: _invoiceController.text,
+        transactionType: 'PURCHASE',
         items: payloadItems,
       );
       if (!mounted) return;
@@ -179,6 +294,11 @@ class _StockInFormScreenState extends State<StockInFormScreen> {
   }
 
   double _grandTotal() {
+    if (_transactionType == 'STORE') {
+      final qty = double.tryParse(_storeQtyController.text.trim()) ?? 0;
+      final rate = double.tryParse(_storeRateController.text.trim()) ?? 0;
+      return qty * rate;
+    }
     double sum = 0;
     for (final line in _lines) {
       final qty = double.tryParse(line.qtyController.text.trim()) ?? 0;
@@ -210,6 +330,58 @@ class _StockInFormScreenState extends State<StockInFormScreen> {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
                     children: [
+                      GlassCard(
+                        padding: const EdgeInsets.all(14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Transaction Type',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleSmall
+                                  ?.copyWith(fontWeight: FontWeight.w800),
+                            ),
+                            const SizedBox(height: 10),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: _TypeToggleButton(
+                                    label: 'Purchase (Vendor)',
+                                    icon: Icons.storefront_outlined,
+                                    selected: _transactionType == 'PURCHASE',
+                                    onTap: () => setState(
+                                      () => _transactionType = 'PURCHASE',
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: _TypeToggleButton(
+                                    label: 'Store (Baan PO)',
+                                    icon: Icons.receipt_long_rounded,
+                                    selected: _transactionType == 'STORE',
+                                    onTap: () => setState(
+                                      () => _transactionType = 'STORE',
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      if (_transactionType == null)
+                        const EmptyStateView(
+                          icon: Icons.touch_app_rounded,
+                          title: 'Select Transaction Type',
+                          message:
+                              'Select Purchase (Vendor) or Store (Baan PO) above to open the Stock IN form.',
+                        )
+                      else if (_transactionType == 'STORE') ...[
+                        ..._buildStorePoSection(context),
+                      ] else ...[
                       Card(
                         child: Padding(
                           padding: const EdgeInsets.all(18),
@@ -448,9 +620,316 @@ class _StockInFormScreenState extends State<StockInFormScreen> {
                               )
                             : const Text('Receive Stock'),
                       ),
+                      ],
                     ],
                   ),
                 ),
+    );
+  }
+
+  List<Widget> _buildStorePoSection(BuildContext context) {
+    final theme = Theme.of(context);
+    final po = _storePo;
+    final canSubmitPo =
+        po != null && po.mapped && po.mappedItemId != null && po.remainingPoQty > 0;
+
+    return [
+      Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Receipt Date'),
+                subtitle: Text(_inDate),
+                trailing: const Icon(Icons.calendar_today_rounded),
+                onTap: () => _pickDate(
+                  initial: _inDate,
+                  onSelected: (v) => setState(() => _inDate = v),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: TextFormField(
+                      controller: _poNumberController,
+                      decoration: const InputDecoration(
+                        labelText: 'PO Number *',
+                        hintText: 'e.g., PO-10023',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    flex: 2,
+                    child: TextFormField(
+                      controller: _poLineController,
+                      decoration: const InputDecoration(
+                        labelText: 'PO Line *',
+                        hintText: 'e.g., 10',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              FilledButton.tonalIcon(
+                onPressed: _isLookingUpPo ? null : _lookupStorePo,
+                icon: _isLookingUpPo
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.search_rounded),
+                label: Text(_isLookingUpPo ? 'Looking up PO...' : 'Lookup PO'),
+              ),
+              if (_poLookupError != null) ...[
+                const SizedBox(height: 10),
+                Text(
+                  _poLookupError!,
+                  style: const TextStyle(
+                    color: AppTheme.dangerRed,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+      if (po != null) ...[
+        const SizedBox(height: 12),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Baan PO Details',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text('ERP Item: ${po.erpItemCode} — ${po.erpItemDesc}'),
+                Text('Vendor: ${po.vendor ?? '—'}'),
+                Text(
+                  'PO Qty: ${po.poQty}  •  Received: ${po.alreadyReceivedQty}  •  Remaining: ${po.remainingPoQty}',
+                  style: const TextStyle(fontFeatures: AppTheme.tabularFigures),
+                ),
+                Text(
+                  'Unit Price: ₹${po.price.toStringAsFixed(2)}',
+                  style: const TextStyle(fontFeatures: AppTheme.tabularFigures),
+                ),
+                const SizedBox(height: 8),
+                if (po.mapped)
+                  Text(
+                    'Mapped Catalog Item: ${po.mappedItemCode ?? ''} — ${po.mappedItemName ?? ''}',
+                    style: const TextStyle(
+                      color: AppTheme.successGreen,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                if (!po.mapped || po.remainingPoQty <= 0)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      po.message.isNotEmpty
+                          ? po.message
+                          : (!po.mapped
+                              ? 'ERP item is not mapped in Item Master.'
+                              : 'No remaining PO quantity to receive.'),
+                      style: const TextStyle(
+                        color: AppTheme.dangerRed,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        if (canSubmitPo) ...[
+          const SizedBox(height: 12),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          controller: _storeQtyController,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          onChanged: (_) => setState(() {}),
+                          decoration: const InputDecoration(
+                            labelText: 'Receive Qty *',
+                          ),
+                          validator: (v) {
+                            final q = double.tryParse((v ?? '').trim());
+                            if (q == null || q <= 0) return 'Qty > 0';
+                            if (q > po.remainingPoQty) {
+                              return 'Max ${po.remainingPoQty}';
+                            }
+                            return null;
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: TextFormField(
+                          controller: _storeRateController,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          onChanged: (_) => setState(() {}),
+                          decoration: const InputDecoration(
+                            labelText: 'Rate (₹) *',
+                          ),
+                          validator: (v) {
+                            final r = double.tryParse((v ?? '').trim());
+                            if (r == null || r < 0) return '>= 0';
+                            return null;
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Expiry Date (optional)'),
+                    subtitle: Text(_storeExpiryDate ?? 'No expiry'),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (_storeExpiryDate != null)
+                          IconButton(
+                            onPressed: () =>
+                                setState(() => _storeExpiryDate = null),
+                            icon: const Icon(Icons.clear_rounded),
+                          ),
+                        const Icon(Icons.event_rounded),
+                      ],
+                    ),
+                    onTap: () => _pickDate(
+                      initial: _storeExpiryDate,
+                      onSelected: (v) => setState(() => _storeExpiryDate = v),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+              child: Row(
+                children: [
+                  Text(
+                    'Grand Total',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    '₹ ${_grandTotal().toStringAsFixed(2)}',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          FilledButton(
+            onPressed: _isSubmitting ? null : _submit,
+            child: _isSubmitting
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.2,
+                      color: Colors.white,
+                    ),
+                  )
+                : const Text('Receive Store PO Stock'),
+          ),
+        ],
+      ],
+    ];
+  }
+}
+
+class _TypeToggleButton extends StatelessWidget {
+  const _TypeToggleButton({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+        decoration: BoxDecoration(
+          color: selected
+              ? AppTheme.brandPrimary.withValues(alpha: 0.14)
+              : const Color(0xFFF8FAFC),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: selected ? AppTheme.brandPrimary : const Color(0xFFCBD5E1),
+            width: selected ? 1.6 : 1,
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              size: 18,
+              color: selected ? AppTheme.brandPrimary : const Color(0xFF475569),
+            ),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                  color: selected
+                      ? AppTheme.brandPrimary
+                      : const Color(0xFF0F172A),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

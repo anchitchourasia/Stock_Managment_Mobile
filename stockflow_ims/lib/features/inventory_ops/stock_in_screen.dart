@@ -5,6 +5,7 @@ import '../../core/auth/auth_store.dart';
 import '../../core/network/api_client.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/empty_state_view.dart';
+import '../../shared/widgets/liquid_glass_bar.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/stockflow_loading_skeleton.dart';
 import 'data/inventory_service.dart';
@@ -137,16 +138,18 @@ class _StockInScreenState extends State<StockInScreen> {
 
   Future<void> _copyCsv() async {
     final buf = StringBuffer(
-      'Stock IN ID,In Date,Item Code,Item Name,Qty In,Remaining Qty,Expired Qty,Batch Status,Rate,Total Value,Expiry Date,Invoice No,Batch QR,QR Printed\n',
+      'Stock IN ID,Transaction Type,PO Number,PO Line,In Date,Item Code,Item Name,Store Vendor,Qty In,Remaining Qty,Expired Qty,Batch Status,Rate,Total Value,Expiry Date,Invoice No,Batch QR,QR Printed\n',
     );
     for (final r in _records) {
       final safeName = '"${r.itemName.replaceAll('"', '""')}"';
+      final safeVendor = '"${(r.storeVendor ?? '').replaceAll('"', '""')}"';
+      final txType = r.transactionType ?? 'PURCHASE';
       final status = r.batchStatus ??
           (r.expiredQty > 0
               ? 'EXPIRED'
               : (r.remainingQty <= 0 ? 'DEPLETED' : 'ACTIVE'));
       buf.writeln(
-        '${r.stockInId},${r.inDate},${r.itemCode},$safeName,${r.quantityIn},${r.remainingQty},${r.expiredQty},$status,${r.rate},${r.totalValue},${r.expiryDate ?? ''},${r.invoiceNo ?? ''},${r.batchQrCode},${r.qrPrinted ? 'Yes' : 'No'}',
+        '${r.stockInId},$txType,"${r.poNumber ?? ''}","${r.poLineNumber ?? ''}",${r.inDate},${r.itemCode},$safeName,$safeVendor,${r.quantityIn},${r.remainingQty},${r.expiredQty},$status,${r.rate},${r.totalValue},${r.expiryDate ?? ''},${r.invoiceNo ?? ''},${r.batchQrCode},${r.qrPrinted ? 'Yes' : 'No'}',
       );
     }
     await Clipboard.setData(ClipboardData(text: buf.toString()));
@@ -293,10 +296,13 @@ class _StockInScreenState extends State<StockInScreen> {
     return Scaffold(
       body: _buildBody(),
       floatingActionButton: widget.authStore.canReceiveStock
-          ? FloatingActionButton.extended(
-              onPressed: _openReceiveForm,
-              icon: const Icon(Icons.add_rounded),
-              label: const Text('Receive Stock'),
+          ? Padding(
+              padding: EdgeInsets.only(bottom: LiquidGlassBarInset.of(context)),
+              child: FloatingActionButton.extended(
+                onPressed: _openReceiveForm,
+                icon: const Icon(Icons.add_rounded),
+                label: const Text('Receive Stock'),
+              ),
             )
           : null,
     );
@@ -335,7 +341,7 @@ class _StockInScreenState extends State<StockInScreen> {
                 child: Text(
                   '${_records.length} batch(es) loaded',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        color: const Color(0xFFCBD5E1),
                         fontWeight: FontWeight.w600,
                         fontFeatures: AppTheme.tabularFigures,
                       ),
@@ -343,6 +349,10 @@ class _StockInScreenState extends State<StockInScreen> {
               ),
               if (_canReconcileExpired) ...[
                 OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    side: const BorderSide(color: Colors.white38),
+                  ),
                   onPressed: _isReconciling ? null : _reconcileExpired,
                   icon: _isReconciling
                       ? const SizedBox(
@@ -457,11 +467,26 @@ class _StockInCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'Batch #${record.stockInId} • ${record.itemCode} • ${record.inDate}',
+              'Batch #${record.stockInId} • ${record.transactionType ?? 'PURCHASE'} • ${record.itemCode} • ${record.inDate}',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: scheme.onSurfaceVariant,
               ),
             ),
+            if (record.poNumber != null || record.storeVendor != null) ...[
+              const SizedBox(height: 3),
+              Text(
+                [
+                  if (record.poNumber != null)
+                    'PO: ${record.poNumber}${record.poLineNumber != null ? '/${record.poLineNumber}' : ''}',
+                  if (record.storeVendor != null)
+                    'Vendor: ${record.storeVendor}',
+                ].join(' • '),
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: AppTheme.brandPrimary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
             const SizedBox(height: 10),
             Row(
               children: [

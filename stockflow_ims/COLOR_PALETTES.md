@@ -4,7 +4,79 @@
 
 ---
 
-## Palette 06 — Financial Analysis Team Meeting (Balanced Authority & Warmth) *(Active)*
+## High-Contrast Pure Black & Crisp White Cards *(Active)*
+**Design System:** Pure `#000000` Normal Black Background + Crisp `#FFFFFF` White Cards with Saturated Module Accents
+
+| Token / Role | Hex | Name | Usage in StockFlow IMS |
+| :--- | :--- | :--- | :--- |
+| `canvasLight` / `canvasDark` | `#091417` → `#302722` | Midnight Edition → Warm Espresso | Two-tone vertical gradient background behind `#FFFFFF` cards |
+| `spotlightBg` | `#0A0A0C` | Near-Black | Top AppBar & Navigation Drawer |
+| `spotlightBgDeep` | `#141418` | Dark Charcoal | Floating bottom navigation dock |
+| `paperLight` | `#FFFFFF` | Pure White | Crisp white cards, inputs, dropdowns & sheets |
+| `brandPrimary` / `brandAccent` | `#2563EB` / `#0284C7` | Royal / Ocean Blue | Primary CTAs, FAB & active highlights |
+| `onSurface` / `onSurfaceVariant` | `#0F172A` / `#475569` | Deep Slate / Slate | High-contrast dark ink inside white cards |
+
+---
+
+## Premium Midnight Velvet & Champagne Gold *(Archived Trial)*
+**Design System:** Executive Glassmorphic UI (Midnight Velvet + Sapphire & Champagne Gold Aura + Frosted Slate-Indigo)
+
+| Token / Role | Hex | Name | Usage in StockFlow IMS |
+| :--- | :--- | :--- | :--- |
+| `canvasDark` | `#0A0D14` | Midnight Velvet | Deep atmospheric background behind frosted glass |
+| `spotlightBg` | `#111827` | Deep Slate-Indigo | Distinct Header & Navigation Drawer |
+| `paperDark` | `#151D2C` | Frosted Slate-Glass | Elevated translucent card & dock base |
+| `brandPrimary` / `spotlightPill` | `#E5B869` | Champagne Gold | Primary CTAs, FAB, active pills & warm aura |
+| `brandAccent` | `#60A5FA` | Sapphire Blue | Secondary accents & cool ambient aura |
+| `paperLight` / `pewterBorder` | `#F8FAFC` / `#CBD5E1` | Ice White / Cool Silver | High-contrast readable text (30–40+ friendly) |
+
+---
+
+## Curated Signature — Calm Midnight Mint & Glacier *(Archived Trial)*
+**Curated From:** Palettes 02, 03, 05, 07 & Option A (`COLOR_PALETTES.md` synthesis for maximum calm & contrast)
+
+| Token / Role | Hex | Name | Source | Usage in StockFlow IMS |
+| :--- | :--- | :--- | :--- | :--- |
+| `canvasDark` / `onBrandPrimary` | `#091417` | Midnight Edition | Palette 07 | Deep, calm dark teal-obsidian canvas & CTA ink |
+| `spotlightBg` | `#0E131D` | Deep Obsidian | Option A | AppBar & Drawer frame |
+| `paperDark` | `#1B2426` (`#2D2E2B`) | Pine Charcoal / Olive | Palette 03 | Calm frosted glass card surfaces |
+| `brandPrimary` / `spotlightPill` | `#B9CABE` | Mint Mist | Palette 03 | Calm sage-mint primary CTAs, FAB & active pills |
+| `brandAccent` | `#9BB3BE` | Glacier Steel Blue | Palette 02 | Cool steel-blue secondary highlights & data |
+| `warningAmber` / `industrialAmber` | `#D5BE99` | Champagne Sand | Palette 05 | Soft, muted warm sand highlights |
+| `pewterBorder` / `umberAccent` | `#A7B1B3` / `#50605A` | Mirror Mirror / Deep Pine | Palettes 07 & 03 | Crisp subtitles & subtle structural borders |
+| `paperLight` | `#EBF1ED` | Frosted Ice White | Palette 03 | Soft, eye-friendly primary dark-mode ink |
+
+---
+
+## Palette 07 — Professional Analyzing Financial Data *(Archived Trial)*
+**Source:** Octet Design — *Serious / Professional* (`https://octet.design/colors/mood-based/serious-professional/`)
+
+| Token / Role | Hex | Name | Usage in StockFlow IMS |
+| :--- | :--- | :--- | :--- |
+| `brandPrimary` / `spotlightPill` | `#B8C7D2` | Winter Blizzard | Primary CTAs, FAB, active Spotlight pills, spline curve |
+| `pewterBorder` / `slateText` | `#A7B1B3` | Mirror Mirror | Subtitles, metadata, secondary borders |
+| `brandAccent` | `#8F8578` | Schooner | Warm metallic secondary accent & ambient aura |
+| `umberAccent` | `#565A5A` | Carbon Dating | Deep borders & structural accents |
+| `paperDark` | `#353434` (`#22292B`) | Jet | Frosted glass card surfaces & shimmer highlights |
+| `canvasDark` / `onBrandPrimary` | `#091417` | Midnight Edition | Primary Midnight Teal-Obsidian canvas & CTA ink |
+
+---
+
+## Option A — Midnight Obsidian Glass *(Archived Trial)*
+**Design System:** Mobile-First Frosted Glassmorphic UI (Deep Obsidian + Ambient Aura + Warm Gold & Sky Accents)
+
+| Token / Role | Hex | Name | Usage in StockFlow IMS |
+| :--- | :--- | :--- | :--- |
+| `canvasDark` | `#0B0F17` | Midnight Obsidian | Primary app background with ambient Gold/Sky/Emerald light pools |
+| `paperDark` | `#131A24` | Frosted Obsidian | Translucent glass cards (`rgba(255,255,255,0.09)` → `0.035` + `1px` specular rim) |
+| `spotlightBg` | `#0E131D` | Deep Obsidian | AppBar, Drawer, Hero surface |
+| `brandPrimary` | `#E5B869` | Warm Gold | Primary CTAs, FAB, active Spotlight pills, spline chart |
+| `brandAccent` | `#38BDF8` | Frosted Sky | Secondary accents, module highlights |
+| `paperLight` / `pewterBorder` | `#F4F5F7` / `#94A3B8` | Warm Ivory / Muted Slate | High-contrast dark-mode primary text & subtitles |
+
+---
+
+## Palette 06 — Financial Analysis Team Meeting (Balanced Authority & Warmth) *(Archived Trial)*
 **Source:** Octet Design — *Serious / Professional* (`https://octet.design/colors/mood-based/serious-professional/`)
 
 | Token / Role | Hex | Name | Usage in StockFlow IMS |

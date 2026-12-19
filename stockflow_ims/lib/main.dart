@@ -1,13 +1,34 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import 'core/auth/auth_store.dart';
 import 'core/theme/app_theme.dart';
 import 'features/login/login_screen.dart';
 import 'features/shell/app_shell.dart';
+import 'shared/widgets/glass_card.dart';
 import 'shared/widgets/stockflow_3d_cube.dart';
+
+/// Allows self-signed or expired HTTPS certificates for HEG's internal and
+/// external gateway hosts (matching the reference HEG app configuration).
+class _HegHttpOverrides extends HttpOverrides {
+  static const Set<String> _trustedHosts = {
+    '103.85.92.70',
+    '192.168.9.228',
+  };
+
+  @override
+  HttpClient createHttpClient(SecurityContext? context) {
+    return super.createHttpClient(context)
+      ..badCertificateCallback =
+          (X509Certificate cert, String host, int port) =>
+              _trustedHosts.contains(host);
+  }
+}
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  HttpOverrides.global = _HegHttpOverrides();
   runApp(const StockFlowApp());
 }
 
@@ -48,6 +69,9 @@ class _StockFlowAppState extends State<StockFlowApp> {
           theme: AppTheme.light(),
           darkTheme: AppTheme.light(),
           themeMode: ThemeMode.light,
+          builder: (context, child) => AmbientGlassBackground(
+            child: child ?? const SizedBox.shrink(),
+          ),
           home: !_authStore.isInitialized
               ? const _SplashScreen()
               : _authStore.isAuthenticated

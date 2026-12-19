@@ -45,9 +45,9 @@ class _StockFlowLoadingSkeletonState extends State<StockFlowLoadingSkeleton>
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final baseColor =
-        isDark ? const Color(0xFF2D2A2A) : const Color(0xFFB3ADA5);
+        isDark ? const Color(0xFF22292B) : const Color(0xFFB3ADA5);
     final highlightColor =
-        isDark ? const Color(0xFF3E3B3B) : const Color(0xFFD8D5CF);
+        isDark ? const Color(0xFF353434) : const Color(0xFFD8D5CF);
 
     if (reduceMotion) {
       return Container(

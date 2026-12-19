@@ -35,14 +35,14 @@ class CategoryDonutChart extends StatefulWidget {
 
 class _CategoryDonutChartState extends State<CategoryDonutChart> {
   static const List<Color> _palette = [
-    Color(0xFF6D5D46), // Mexican Chocolate
-    Color(0xFF2D2A2A), // Shoe Wax
-    Color(0xFF978978), // Curio Brown
-    Color(0xFF07090F), // Narwhal Grey
-    Color(0xFFBEB8B0), // Silver Cloud
-    Color(0xFF534736), // Deep Walnut
-    Color(0xFF837769), // Warm Taupe
-    Color(0xFF423C38), // Charcoal Bronze
+    Color(0xFFB9CABE), // Mint Mist
+    Color(0xFF9BB3BE), // Glacier Steel Blue
+    Color(0xFFD5BE99), // Champagne Sand
+    Color(0xFF81938A), // Muted Sage
+    Color(0xFFA7B1B3), // Mirror Mirror
+    Color(0xFF50605A), // Deep Pine Slate
+    Color(0xFFEBF1ED), // Frosted Ice White
+    Color(0xFF2D2E2B), // Olive Charcoal
   ];
 
   int? _selectedIndex;

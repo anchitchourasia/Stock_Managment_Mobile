@@ -78,12 +78,12 @@ class SpotlightTabs<T> extends StatelessWidget {
                       : null,
                   color: isSelected
                       ? null
-                      : (isDark ? AppTheme.paperDark : AppTheme.paperLight),
+                      : Colors.white.withValues(alpha: isDark ? 0.06 : 0.7),
                   border: Border.all(
                     color: isSelected
                         ? AppTheme.brandPrimary
-                        : AppTheme.pewterBorder.withValues(
-                            alpha: isDark ? 0.24 : 0.65,
+                        : Colors.white.withValues(
+                            alpha: isDark ? 0.14 : 0.45,
                           ),
                   ),
                   boxShadow: isSelected

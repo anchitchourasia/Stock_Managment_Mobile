@@ -5,6 +5,7 @@ import '../../core/auth/auth_store.dart';
 import '../../core/network/api_client.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/empty_state_view.dart';
+import '../../shared/widgets/glass_card.dart';
 import 'data/request_service.dart';
 import 'models/request_models.dart';
 
@@ -233,56 +234,94 @@ class _RequestFormScreenState extends State<RequestFormScreen> {
               : 'New Material Request',
         ),
       ),
-      body: _isLoadingLookups
-          ? const Center(child: CircularProgressIndicator())
-          : _lookupError != null
-              ? EmptyStateView(
-                  icon: Icons.cloud_off_rounded,
-                  title: 'Could not load items',
-                  message: _lookupError!,
-                  actionLabel: 'Retry',
-                  onAction: _loadLookups,
-                )
-              : Form(
-                  key: _formKey,
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-                    children: [
-                      Card(
-                        child: Padding(
-                          padding: const EdgeInsets.all(18),
+      body: AmbientGlassBackground(
+        child: _isLoadingLookups
+            ? const Center(child: CircularProgressIndicator())
+            : _lookupError != null
+                ? EmptyStateView(
+                    icon: Icons.cloud_off_rounded,
+                    title: 'Could not load items',
+                    message: _lookupError!,
+                    actionLabel: 'Retry',
+                    onAction: _loadLookups,
+                  )
+                : Form(
+                    key: _formKey,
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+                      children: [
+                        GlassCard(
+                          useBlur: true,
+                          accentColor: AppTheme.brandPrimary,
+                          padding: const EdgeInsets.all(16),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _ReadOnlyField(
+                              Row(
+                                children: [
+                                  Container(
+                                    width: 32,
+                                    height: 32,
+                                    decoration: BoxDecoration(
+                                      color: AppTheme.brandPrimary.withValues(alpha: 0.16),
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color: AppTheme.brandPrimary.withValues(alpha: 0.28),
+                                      ),
+                                    ),
+                                    child: const Icon(
+                                      Icons.description_outlined,
+                                      size: 17,
+                                      color: AppTheme.brandPrimary,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Text(
+                                    'Request Details',
+                                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                  ),
+                                  const Spacer(),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withValues(alpha: 0.06),
+                                      borderRadius: BorderRadius.circular(999),
+                                      border: Border.all(
+                                        color: Colors.white.withValues(alpha: 0.12),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      _requestDate,
+                                      style: const TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w700,
+                                        fontFeatures: AppTheme.tabularFigures,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              _MetaLine(
+                                icon: Icons.person_outline_rounded,
                                 label: 'Requested By',
                                 value:
                                     'EMP-${widget.authStore.session?.empCode ?? ''}'
                                     '${widget.authStore.session?.empName?.isNotEmpty == true ? ' · ${widget.authStore.session!.empName}' : ''}',
-                                icon: Icons.person_outline_rounded,
                               ),
-                              const SizedBox(height: 10),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: _ReadOnlyField(
-                                      label: 'Department',
-                                      value: _resolvedDeptName ??
-                                          (_departmentId != null
-                                              ? 'Dept #$_departmentId'
-                                              : 'Unassigned'),
-                                      icon: Icons.apartment_rounded,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: _ReadOnlyField(
-                                      label: 'Request Date',
-                                      value: _requestDate,
-                                      icon: Icons.calendar_today_rounded,
-                                    ),
-                                  ),
-                                ],
+                              const SizedBox(height: 6),
+                              _MetaLine(
+                                icon: Icons.apartment_rounded,
+                                label: 'Department',
+                                value: _resolvedDeptName ??
+                                    (_departmentId != null
+                                        ? 'Dept #$_departmentId'
+                                        : 'Unassigned'),
                               ),
                               const SizedBox(height: 14),
                               TextFormField(
@@ -300,194 +339,222 @@ class _RequestFormScreenState extends State<RequestFormScreen> {
                             ],
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 14),
-                      ..._lines.asMap().entries.map((entry) {
-                        final idx = entry.key;
-                        final line = entry.value;
-                        return Card(
-                          margin: const EdgeInsets.only(bottom: 12),
-                          child: Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Text(
-                                      'Line Item ${idx + 1}',
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                    const Spacer(),
-                                    if (_lines.length > 1)
-                                      IconButton(
-                                        tooltip: 'Remove line',
-                                        onPressed: () {
-                                          setState(() {
-                                            final removed = _lines.removeAt(idx);
-                                            removed.dispose();
-                                          });
-                                        },
-                                        icon: const Icon(
-                                          Icons.delete_outline_rounded,
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                                const SizedBox(height: 8),
-                                DropdownButtonFormField<int>(
-                                  initialValue: _items.any(
-                                    (it) => it.id == line.itemId,
-                                  )
-                                      ? line.itemId
-                                      : null,
-                                  isExpanded: true,
-                                  decoration: const InputDecoration(
-                                    labelText: 'Item',
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            Text(
+                              'Requested Items',
+                              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                    color: Colors.white,
                                   ),
-                                  items: _items
-                                      .map(
-                                        (it) => DropdownMenuItem(
-                                          value: it.id,
-                                          child: Text(
-                                            '${it.itemCode} — ${it.itemName}',
-                                            overflow: TextOverflow.ellipsis,
+                            ),
+                            const Spacer(),
+                            Text(
+                              '${_lines.length} item${_lines.length == 1 ? '' : 's'}',
+                              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                                    color: const Color(0xFF94A3B8),
+                                  ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        ..._lines.asMap().entries.map((entry) {
+                          final idx = entry.key;
+                          final line = entry.value;
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: GlassCard(
+                              padding: const EdgeInsets.all(14),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 9,
+                                          vertical: 3,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: AppTheme.brandPrimary.withValues(alpha: 0.14),
+                                          borderRadius: BorderRadius.circular(8),
+                                        ),
+                                        child: Text(
+                                          'ITEM #${idx + 1}',
+                                          style: const TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w800,
+                                            color: AppTheme.brandPrimary,
                                           ),
                                         ),
-                                      )
-                                      .toList(),
-                                  onChanged: (v) =>
-                                      setState(() => line.itemId = v),
-                                  validator: (v) =>
-                                      v == null ? 'Select an item' : null,
-                                ),
-                                const SizedBox(height: 12),
-                                TextFormField(
-                                  controller: line.qtyController,
-                                  keyboardType:
-                                      const TextInputType.numberWithOptions(
-                                    decimal: true,
+                                      ),
+                                      const Spacer(),
+                                      if (_lines.length > 1)
+                                        IconButton(
+                                          tooltip: 'Remove line',
+                                          visualDensity: VisualDensity.compact,
+                                          onPressed: () {
+                                            setState(() {
+                                              final removed = _lines.removeAt(idx);
+                                              removed.dispose();
+                                            });
+                                          },
+                                          icon: const Icon(
+                                            Icons.delete_outline_rounded,
+                                            size: 20,
+                                            color: AppTheme.dangerRed,
+                                          ),
+                                        ),
+                                    ],
                                   ),
-                                  inputFormatters: [
-                                    FilteringTextInputFormatter.allow(
-                                      RegExp(r'[0-9.]'),
+                                  const SizedBox(height: 10),
+                                  DropdownButtonFormField<int>(
+                                    initialValue: _items.any(
+                                      (it) => it.id == line.itemId,
+                                    )
+                                        ? line.itemId
+                                        : null,
+                                    isExpanded: true,
+                                    decoration: const InputDecoration(
+                                      labelText: 'Select Item *',
                                     ),
-                                  ],
-                                  decoration: const InputDecoration(
-                                    labelText: 'Quantity',
+                                    items: _items
+                                        .map(
+                                          (it) => DropdownMenuItem(
+                                            value: it.id,
+                                            child: Text(
+                                              '${it.itemCode} — ${it.itemName}',
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                        )
+                                        .toList(),
+                                    onChanged: (v) =>
+                                        setState(() => line.itemId = v),
+                                    validator: (v) =>
+                                        v == null ? 'Select an item' : null,
                                   ),
-                                  validator: (v) {
-                                    final parsed = double.tryParse(
-                                      (v ?? '').trim(),
-                                    );
-                                    if (parsed == null || parsed <= 0) {
-                                      return 'Enter qty > 0';
-                                    }
-                                    return null;
-                                  },
-                                ),
-                                const SizedBox(height: 12),
-                                TextFormField(
-                                  controller: line.remarksController,
-                                  decoration: const InputDecoration(
-                                    labelText: 'Remarks (optional)',
+                                  const SizedBox(height: 10),
+                                  Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      SizedBox(
+                                        width: 110,
+                                        child: TextFormField(
+                                          controller: line.qtyController,
+                                          keyboardType:
+                                              const TextInputType.numberWithOptions(
+                                            decimal: true,
+                                          ),
+                                          inputFormatters: [
+                                            FilteringTextInputFormatter.allow(
+                                              RegExp(r'[0-9.]'),
+                                            ),
+                                          ],
+                                          decoration: const InputDecoration(
+                                            labelText: 'Qty *',
+                                          ),
+                                          validator: (v) {
+                                            final parsed = double.tryParse(
+                                              (v ?? '').trim(),
+                                            );
+                                            if (parsed == null || parsed <= 0) {
+                                              return '> 0';
+                                            }
+                                            return null;
+                                          },
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: TextFormField(
+                                          controller: line.remarksController,
+                                          decoration: const InputDecoration(
+                                            labelText: 'Remarks (optional)',
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      }),
-                      OutlinedButton.icon(
-                        onPressed: () =>
-                            setState(() => _lines.add(_DraftLine())),
-                        icon: const Icon(Icons.add_rounded),
-                        label: const Text('Add Another Item'),
-                      ),
-                      const SizedBox(height: 18),
-                      FilledButton(
-                        onPressed: _isSubmitting ? null : _submit,
-                        child: _isSubmitting
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.2,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : Text(
-                                _isEdit
-                                    ? 'Resubmit Request'
-                                    : 'Submit Request',
+                                ],
                               ),
-                      ),
-                    ],
+                            ),
+                          );
+                        }),
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Colors.white,
+                            side: const BorderSide(color: Colors.white54),
+                          ),
+                          onPressed: () =>
+                              setState(() => _lines.add(_DraftLine())),
+                          icon: const Icon(Icons.add_rounded),
+                          label: const Text('Add Another Item'),
+                        ),
+                        const SizedBox(height: 16),
+                        FilledButton(
+                          onPressed: _isSubmitting ? null : _submit,
+                          child: _isSubmitting
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.2,
+                                    color: AppTheme.onBrandPrimary,
+                                  ),
+                                )
+                              : Text(
+                                  _isEdit
+                                      ? 'Resubmit Request'
+                                      : 'Submit Request',
+                                ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
+      ),
     );
   }
 }
 
-class _ReadOnlyField extends StatelessWidget {
-  const _ReadOnlyField({
+class _MetaLine extends StatelessWidget {
+  const _MetaLine({
+    required this.icon,
     required this.label,
     required this.value,
-    required this.icon,
   });
 
+  final IconData icon;
   final String label;
   final String value;
-  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: scheme.outlineVariant.withValues(alpha: 0.45),
+    return Row(
+      children: [
+        Icon(icon, size: 15, color: theme.colorScheme.onSurfaceVariant),
+        const SizedBox(width: 6),
+        Text(
+          '$label: ',
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
         ),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, size: 18, color: scheme.onSurfaceVariant),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-                Text(
-                  value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    fontFeatures: AppTheme.tabularFigures,
-                  ),
-                ),
-              ],
+        Expanded(
+          child: Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall?.copyWith(
+              fontWeight: FontWeight.w700,
             ),
           ),
-          Icon(
-            Icons.lock_outline_rounded,
-            size: 14,
-            color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
+
+

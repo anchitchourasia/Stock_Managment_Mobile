@@ -23,8 +23,11 @@ class InventoryOpsService {
 
   Future<List<StockInRecord>> receiveStock({
     required String inDate,
-    required int vendorId,
+    int? vendorId,
     String? invoiceNo,
+    String transactionType = 'PURCHASE',
+    String? poNumber,
+    String? poLineNumber,
     required List<Map<String, dynamic>> items,
   }) {
     return _apiClient.post<List<StockInRecord>>(
@@ -32,6 +35,11 @@ class InventoryOpsService {
       body: {
         'inDate': inDate,
         'vendorId': vendorId,
+        'transactionType': transactionType,
+        if (poNumber != null && poNumber.trim().isNotEmpty)
+          'poNumber': poNumber.trim(),
+        if (poLineNumber != null && poLineNumber.trim().isNotEmpty)
+          'poLineNumber': poLineNumber.trim(),
         if (invoiceNo != null && invoiceNo.trim().isNotEmpty)
           'invoiceNo': invoiceNo.trim(),
         'items': items,
@@ -57,6 +65,21 @@ class InventoryOpsService {
       '${ApiConfig.inventoryServiceUrl}/stock-in/$stockInId/qr-printed',
       parser: (raw) => StockInRecord.fromJson(raw as Map<String, dynamic>),
       fallbackError: 'Failed to mark QR as printed',
+    );
+  }
+
+  Future<StorePoLookup> lookupStorePo({
+    required String poNo,
+    required String lineNo,
+  }) {
+    return _apiClient.get<StorePoLookup>(
+      '${ApiConfig.inventoryServiceUrl}/stock-in/store-po/lookup',
+      queryParams: {
+        'poNo': poNo.trim(),
+        'lineNo': lineNo.trim(),
+      },
+      parser: (raw) => StorePoLookup.fromJson(raw as Map<String, dynamic>),
+      fallbackError: 'Failed to lookup Store PO',
     );
   }
 

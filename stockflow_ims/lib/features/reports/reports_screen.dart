@@ -9,7 +9,7 @@ import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/empty_state_view.dart';
 import '../../../shared/widgets/kpi_card.dart';
-import '../../../shared/widgets/spotlight_tabs.dart';
+import '../../../shared/widgets/status_filter_dropdown.dart';
 import '../../../shared/widgets/status_badge.dart';
 import '../../../shared/widgets/stockflow_loading_skeleton.dart';
 import '../../../shared/widgets/stockflow_spline_chart.dart';
@@ -306,34 +306,37 @@ class _ReportsScreenState extends State<ReportsScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          SpotlightTabs<int>(
+          StatusFilterDropdown<int>(
+            label: 'Report Section',
+            prefixIcon: Icons.analytics_outlined,
             selectedValue: _selectedSection,
             onChanged: (v) => setState(() => _selectedSection = v),
             items: [
-              SpotlightTabItem(
+              StatusFilterOption(
                 value: 0,
-                label: 'Ledger',
+                label: 'Stock Ledger',
                 icon: Icons.list_alt_rounded,
                 count: _ledger.length,
               ),
-              SpotlightTabItem(
+              StatusFilterOption(
                 value: 1,
-                label: 'Usage',
+                label: 'Category & Dept Usage',
                 icon: Icons.bar_chart_rounded,
                 count: _analytics.categoryConsumption.length +
                     _analytics.departmentConsumption.length,
               ),
-              SpotlightTabItem(
+              StatusFilterOption(
                 value: 2,
-                label: 'Monthly',
+                label: 'Monthly Usage',
                 icon: Icons.calendar_month_outlined,
                 count: _analytics.monthlyUsage.length,
               ),
-              SpotlightTabItem(
+              StatusFilterOption(
                 value: 3,
-                label: 'Expired',
+                label: 'Expired Batches',
                 icon: Icons.event_busy_rounded,
                 count: _expiredBatches.length,
+                alertCount: true,
               ),
             ],
           ),

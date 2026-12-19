@@ -22,6 +22,7 @@
 15. [Chapter 15: Consistent Multi-Module Polish (`SpotlightTabs`, `SmartDateRangeBar` & `ConfirmActionSheet`)](#chapter-15-consistent-multi-module-polish-spotlighttabs-smartdaterangebar--confirmactionsheet)
 16. [Chapter 16: Selective 3D Depth (`StockFlow3dCube` & Reduced-Motion Support)](#chapter-16-selective-3d-depth-stockflow3dcube--reduced-motion-support)
 17. [Chapter 17: Full-Screen 3D Parallax, Liquid Glass Cards, Skeleton Loaders & Adaptive Launcher Icons](#chapter-17-full-screen-3d-parallax-liquid-glass-cards-skeleton-loaders--adaptive-launcher-icons)
+18. [Chapter 18: Midnight Glass Hub, Home Module Cards & Dispatch Traceability](#chapter-18-midnight-glass-hub-home-module-cards--dispatch-traceability)
 
 ---
 
@@ -390,3 +391,41 @@ When testing new color palettes (such as **Palette 01 — Warm Charcoal & Marigo
 - **Catmull-Rom Spline (`_SplinePainter`):** Converts discrete monthly points into smooth cubic Bezier curves using `cp1 = p1 + (p2 - p0) / 6` and `cp2 = p2 - (p3 - p1) / 6`, paired with a vertical gradient area fill, dashed guide line, double-ring marker dot, and `AnimatedPositioned` tooltip pill.
 - **Segmented Milestone Bar (`workflow_tracker.dart`):** Uses 4 equal/proportional `Expanded` segments (`height: 6`, `4 px` gap) that animate color transitions across workflow stages.
 - **Floating Pill Dock (`app_shell.dart`):** Wraps the bottom navigation `Row` in a floating `Container` (`margin: EdgeInsets.fromLTRB(12, 0, 12, 10)`, `borderRadius: 28`) inside `SafeArea(top: false)`.
+
+---
+
+## Chapter 18: Midnight Glass Hub, Home Module Cards & Dispatch Traceability
+
+### 18.1 Ambient Frosted Glass Architecture (`glass_card.dart`)
+Frosted glass needs soft depth behind it so translucent surfaces catch light:
+- **`AmbientGlassBackground`:** Places a deep `#091417` (*Midnight Edition*) canvas with subtle `IgnorePointer` radial aura pools (`#B8C7D2` *Winter Blizzard* and `#8F8578` *Schooner*) behind the `AppShell` and form screens.
+- **`GlassCard`:** Combines a translucent white gradient (`0.09` → `0.035` alpha), a `1px` specular rim (`0.13` alpha), optional radial accent glow, optional `BackdropFilter(sigmaX: 16, sigmaY: 16)` (enabled selectively on hero cards and the floating nav dock for smooth 60fps scrolling), and `AnimatedScale` press feedback.
+
+### 18.2 Dedicated Home Hub First (`home_hub_screen.dart` & `app_shell.dart`)
+- **Home First (`_activeKey = 'home'`):** After login, users land on `HomeHubScreen` featuring a blurred **Identity Glass Card** (Avatar / HEG logo, name, department, `EMP-<code>`, role pills) and an **Explore Modules** 2-column grid of interactive `GlassCard` widgets for every role-accessible section (`Dashboard`, `Requests`, `Inventory`, `Returns`, `Stock IN`, `Dispatch`, `Audit Logs`, `Reports`, `Profile`, `Settings`).
+- **Back-to-Home Ergonomics:** Tapping any module opens it with a 1-tap `Back to Home` arrow in `AppBar.leading`, while the frosted bottom dock keeps `Home`, `Dashboard`, the Center QR Orb, `Inventory`/`Requests`, and `More` within thumb reach.
+
+### 18.3 Multi-Palette Domain Mapping (`app_theme.dart` & `COLOR_PALETTES.md`)
+- **Core Theme — Palette 07 (`Professional Analyzing Financial Data`):** `#091417` (*Midnight Edition*), `#353434`/`#22292B` (*Jet*), `#B8C7D2` (*Winter Blizzard*), `#A7B1B3` (*Mirror Mirror*), `#8F8578` (*Schooner*), `#565A5A` (*Carbon Dating*).
+- **Warehouse & Operations (`Construction Site`):** `steelBlue` (`#9EB9E1`) for `Inventory`, `industrialAmber` (`#B78747`) for `Stock IN`, `steelSlate` (`#92ACCB`) for `Dispatch`, and `industrialBronze` (`#70594B`) for `Returns` & batch metrics.
+- **Executive & Governance (`Professional Workplace`):** `workplaceSilver` (`#B5BCC1`), `workplacePlatinum` (`#DBDFE1`), and `workplacePewter` (`#8D8E8F`) for `Audit Logs`, `Reports`, and `Settings`.
+
+### 18.4 Dispatch Records & 3-Section Trace Modal (`stock_out_screen.dart`)
+- Replaced the flat Stock OUT list with **Dispatch Records**:
+  - 4 `KpiCard`s (`Requests Dispatched`, `Total Units Issued`, `Total Issued Value`, `Source Batches Used`).
+  - Scalable filter bar (`Item / Batch ID / QR / Invoice`, `Request ID`, `Emp Code`, `Out Date Range`, `Clear`).
+  - **Request-Grouped Ledger** (grouped by `Request ID`, combining same `itemId + stockInId` rows, with CSV export).
+  - **`_DispatchTraceSheet` (`Trace` modal):** 1. *Stock Issued Details*, 2. *Dispatched Items & Stock IN Batch Details* (QR, status, dates, vendor, invoice, received/remaining/expired qtys), and 3. *Request & Approval History* (`WorkflowTracker`).
+
+### 18.5 Periodic Expired-Batch Reconciliation (`dashboard_screen.dart`) & Clean Forms (`request_form_screen.dart`)
+- **`_maybeAutoReconcileExpired()`:** For `ADMIN`, `STOREKEEPER`, and `AUDITOR`, silently triggers `POST /inventory-service/api/v1/stock-in/reconcile-expired` on init and every 15 minutes (throttled via `SharedPreferences` `ims_last_expiry_reconcile_ts`).
+- **Glass Form Ergonomics (`request_form_screen.dart`):** Replaced nested outlined metadata boxes with a compact `Request Details` glass card (date pill + full-width metadata lines) and 2-column `Qty *` + `Remarks` line-item cards.
+
+### 18.6 ERP Item Code & Store (Baan PO) Stock IN Mode (`catalog_item_form_screen.dart`, `stock_in_form_screen.dart`)
+- **ERP Item Code (`CatalogItem`):** Added optional `erpItemCode` (`e.g., ERP-1001`) across `CatalogItem`, Item Master form, item cards, and detail sheet.
+- **Transaction Type Toggle (`StockInFormScreen`):** Starts unselected (`null`) with a prompt until the user chooses **`Purchase (Vendor)`** or **`Store (Baan PO)`**. In `STORE` mode, `GET /stock-in/store-po/lookup` fetches `StorePoLookup` details, blocks unmapped/exhausted POs, auto-fills `Receive Qty` and `Rate`, and submits `transactionType: 'STORE'` with `poNumber` / `poLineNumber` (`vendorId: null`). `StockInScreen` displays `Transaction Type`, `PO Number / Line`, and `storeVendor` in cards and CSV exports.
+
+### 18.7 GLSL Fragment Shader Liquid Glass Dock (`shaders/liquid_glass.frag`, `liquid_glass_bar.dart`)
+- **Shader Registration (`pubspec.yaml`):** Registered `shaders/liquid_glass.frag` under `flutter.shaders`.
+- **Shader Math (`liquid_glass.frag`):** Uses `#include <flutter/runtime_effect.glsl>` and a signed-distance rounded-pill (`sdRoundBox`) to render a Fresnel specular rim, subtle chromatic edge dispersion, and a slow caustic sheen driven by `uSize` and `uTime`.
+- **`LiquidGlassBar` (`liquid_glass_bar.dart`):** Caches `FragmentProgram.fromAsset`, pauses `AnimationController` when `MediaQuery.disableAnimationsOf(context)` is true, layers the `CustomPaint` shader over `BackdropFilter(sigmaX: 24, sigmaY: 24)`, and pairs with `Scaffold(extendBody: true)` in `app_shell.dart`.
