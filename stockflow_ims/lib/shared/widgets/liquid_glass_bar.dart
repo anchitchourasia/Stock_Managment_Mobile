@@ -12,7 +12,7 @@ class LiquidGlassBar extends StatefulWidget {
     required this.activeIndex,
     required this.child,
     this.tabCount = 5,
-    this.height = 92,
+    this.height = 78,
   });
 
   final int activeIndex;
@@ -121,71 +121,71 @@ class _LiquidGlassBarState extends State<LiquidGlassBar>
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+      margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
       height: widget.height,
       child: Stack(
         alignment: Alignment.bottomCenter,
         children: [
           Positioned.fill(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(34),
-              child: BackdropFilter(
-                filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                child: _shader != null
-                    ? RepaintBoundary(
-                        child: AnimatedBuilder(
-                          animation: _moveController,
-                          builder: (context, _) {
-                            final totalSec = _moveDurationSec + 0.45;
-                            final tSec = _moveController.value * totalSec;
-                            final k = (tSec / _moveDurationSec).clamp(0.0, 1.0);
-                            final u = Curves.easeInOutCubic.transform(k);
-                            final beadX = ui.lerpDouble(_fromX, _toX, u)!;
+            child: _shader != null
+                ? RepaintBoundary(
+                    child: AnimatedBuilder(
+                      animation: _moveController,
+                      builder: (context, _) {
+                        final totalSec = _moveDurationSec + 0.45;
+                        final tSec = _moveController.value * totalSec;
+                        final k = (tSec / _moveDurationSec).clamp(0.0, 1.0);
+                        final u = Curves.easeInOutCubic.transform(k);
+                        final beadX = ui.lerpDouble(_fromX, _toX, u)!;
 
-                            double rise;
-                            if (k < 1.0) {
-                              final dive = math.sin(
-                                math.pi * math.min(1.0, k * 1.08),
-                              );
-                              rise = 1.0 -
-                                  0.9 * math.pow(dive, 0.7).toDouble();
-                            } else {
-                              final after = tSec - _moveDurationSec;
-                              rise = 1.0 +
-                                  0.06 *
-                                      math.exp(-after * 9.0) *
-                                      math.sin(after * 22.0);
-                            }
+                        double rise;
+                        if (k < 1.0) {
+                          final dive = math.sin(
+                            math.pi * math.min(1.0, k * 1.08),
+                          );
+                          rise = 1.0 -
+                              0.9 * math.pow(dive, 0.7).toDouble();
+                        } else {
+                          final after = tSec - _moveDurationSec;
+                          rise = 1.0 +
+                              0.06 *
+                                  math.exp(-after * 9.0) *
+                                  math.sin(after * 22.0);
+                        }
 
-                            final jump = (_toIndex - _fromIndex).abs();
-                            final stretch = 1.0 +
-                                0.55 *
-                                    math.sin(math.pi * k) *
-                                    (jump > 1 ? 1.25 : 1.0);
+                        final jump = (_toIndex - _fromIndex).abs();
+                        final stretch = 1.0 +
+                            0.55 *
+                                math.sin(math.pi * k) *
+                                (jump > 1 ? 1.25 : 1.0);
 
-                            final light = Color.lerp(_fromColor, _toColor, u)!;
-                            final tapAge =
-                                _moveController.isAnimating ? tSec : -1.0;
-                            final sw = ((tSec - _moveDurationSec * 0.9) / 0.45)
-                                .clamp(0.0, 1.0);
+                        final light = Color.lerp(_fromColor, _toColor, u)!;
+                        final tapAge =
+                            _moveController.isAnimating ? tSec : -1.0;
+                        final sw = ((tSec - _moveDurationSec * 0.9) / 0.45)
+                            .clamp(0.0, 1.0);
 
-                            return CustomPaint(
-                              painter: _FlowLiquidPainter(
-                                shader: _shader!,
-                                timeSeconds: _toIndex * 1.3,
-                                beadX: beadX,
-                                rise: rise,
-                                stretch: stretch,
-                                acc: light,
-                                tapX: _toX,
-                                tapAge: tapAge,
-                                sw: sw,
-                              ),
-                            );
-                          },
-                        ),
-                      )
-                    : DecoratedBox(
+                        return CustomPaint(
+                          painter: _FlowLiquidPainter(
+                            shader: _shader!,
+                            timeSeconds: _toIndex * 1.3,
+                            beadX: beadX,
+                            rise: rise,
+                            stretch: stretch,
+                            acc: light,
+                            tapX: _toX,
+                            tapAge: tapAge,
+                            sw: sw,
+                          ),
+                        );
+                      },
+                    ),
+                  )
+                : ClipRRect(
+                    borderRadius: BorderRadius.circular(34),
+                    child: BackdropFilter(
+                      filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                      child: DecoratedBox(
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(34),
                           color: Colors.black.withValues(alpha: 0.55),
@@ -194,11 +194,11 @@ class _LiquidGlassBarState extends State<LiquidGlassBar>
                           ),
                         ),
                       ),
-              ),
-            ),
+                    ),
+                  ),
           ),
           SizedBox(
-            height: 66,
+            height: 60,
             child: widget.child,
           ),
         ],

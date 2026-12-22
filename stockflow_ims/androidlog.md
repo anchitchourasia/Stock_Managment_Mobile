@@ -655,6 +655,14 @@ All 5 microservices are routed through the API Gateway at **`http://192.168.8.28
 
 
 
+### 2026-12-19 — Session 50: Tighten `LiquidGlassBar` Outer Transparent Layer
+1. **Files Updated:**
+   - `shaders/liquid_glass.frag` — Replaced the wide `outerGlow` / `outerAlpha` halo outside the liquid glass shape (`inM <= 0.001`) with a tight `6px` bottom-edge shadow so there is no dark/transparent slab above the bar.
+   - `lib/shared/widgets/liquid_glass_bar.dart` — Removed the outer rectangular `BackdropFilter` wrapper around the shader and reduced `LiquidGlassBar` height from `92` to `78` (`60px` icon row, `8px` bottom margin).
+   - `lib/features/shell/app_shell.dart` — Adjusted `LiquidGlassBarInset(bottomInset: 72, ...)` to match the tighter dock height.
+2. **Verification:**
+   - `flutter analyze`: `No issues found!`
+
 ### 2026-12-19 — Session 49: Lift Nested `FloatingActionButton`s Above `LiquidGlassBar`
 1. **Root Cause:**
    - `AppShell` uses `extendBody: true` with `LiquidGlassBar(height: 92)` in `bottomNavigationBar`, so nested `Scaffold`s inside `_buildBody` placed their `FloatingActionButton.extended` (`New Request`, `New Return`, `Add Item`, `Receive Stock`, `Issue Stock`) behind the translucent bottom dock.

@@ -560,7 +560,7 @@ class _AppShellState extends State<AppShell> {
       drawer: _buildWebSidebarDrawer(context, destinations, currentDest.key),
       body: AmbientGlassBackground(
         child: LiquidGlassBarInset(
-          bottomInset: 86,
+          bottomInset: 72,
           child: _buildBody(currentDest.key),
         ),
       ),

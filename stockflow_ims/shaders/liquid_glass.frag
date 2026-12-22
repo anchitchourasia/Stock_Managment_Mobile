@@ -61,10 +61,9 @@ void main() {
   float outerAlpha = clamp(length(outerGlow) * 1.1, 0.0, 0.50);
 
   if (inM <= 0.001) {
-    float shadow = 0.40 * exp(-max(d, 0.0) / 34.0) * smoothstep(520.0, 640.0, p.y + 40.0);
-    vec3 col = 1.0 - exp(-outerGlow * 1.25);
-    float a = clamp(max(outerAlpha, shadow), 0.0, 0.62);
-    fragColor = vec4(col * a, a);
+    // Tight rim shadow only — no large transparent/blurry halo above the bar
+    float shadow = 0.24 * exp(-max(d, 0.0) / 6.0) * smoothstep(560.0, 640.0, p.y);
+    fragColor = vec4(0.0, 0.0, 0.0, shadow);
     return;
   }
 
