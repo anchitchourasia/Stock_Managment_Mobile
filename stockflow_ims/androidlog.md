@@ -655,6 +655,46 @@ All 5 microservices are routed through the API Gateway at **`http://192.168.8.28
 
 
 
+### 2026-12-23 — Session 55: Fix Android Back Button Exiting App From Home Tabs (`AppShell`)
+1. **Root Cause:**
+   - `AppShell` switches between modules (`dashboard`, `requests`, `inventory`, `returns`, `stock-in`, `stock-out`, `audit-logs`, `reports`, `profile`, `settings`) via `setState(() => _activeKey = key)` rather than pushing `Navigator` routes. Pressing the Android system back button/gesture on any module tab popped the root `AppShell` route and exited the app immediately.
+2. **Fix (`lib/features/shell/app_shell.dart`):**
+   - Wrapped `AppShell`'s `Scaffold` in `PopScope(canPop: currentDest.key == 'home', onPopInvokedWithResult: ...)` so Android Back closes the Drawer if open, or calls `_selectModule('home')` to return to the Home Hub on every module tab. On `home`, `canPop` stays `true` for normal exit.
+3. **Verification:**
+   - `flutter analyze lib/features/shell/app_shell.dart`: `No issues found!`
+
+### 2026-12-23 — Session 54: Fix Missing `PARTIAL` Requests in Dispatch (`StockOutFormScreen`)
+1. **Root Cause (Compared Against Web `src/app/stock-out/stock-out.ts`):**
+   - Flutter only called `GET /material-requests?status=PARTIALLY_ISSUED` and placed `status=PARTIAL` inside `.catchError(...)`. When the API returned HTTP `200` with an empty list for `PARTIALLY_ISSUED`, the fallback never ran, so `PARTIAL` requests were hidden.
+2. **Fix (`lib/features/inventory_ops/stock_out_form_screen.dart`):**
+   - Updated `_loadApprovedRequests()` to fetch `APPROVED`, `PARTIAL`, and `PARTIALLY_ISSUED` **in parallel** via `Future.wait` (with each partial call falling back to an empty `PageResult` on error), matching the web app.
+   - Deduplicated merged requests by `requestId` (`Set<int>`), excluded `ISSUED` / `CANCELLED` / `REJECTED`, and added `_isPartialStatus()` with uppercase normalization for `_filteredRequests` and `partialCount`.
+3. **Verification:**
+   - `flutter analyze lib/features/inventory_ops/stock_out_form_screen.dart`: `No issues found!`
+
+### 2026-12-22 — Session 53: Fix `GridView.count` Safe-Area Gap & Bottom Dock Label Clearance
+- Added `padding: EdgeInsets.zero` to all 4 nested `GridView.count` widgets (`dashboard_screen.dart`, `home_hub_screen.dart`, `stock_out_screen.dart`, `reports_screen.dart`) to eliminate the unintended `MediaQuery.padding.bottom` blank gap injected below `shrinkWrap: true` grids inside `Scaffold(extendBody: true)`.
+- Slightly tightened `_NavSlot` padding and increased floating clay dock height from `68` to `72` in `app_shell.dart` so labels never clip.
+
+### 2026-12-22 — Session 52: Full-App Claymorphism Redesign (Login Untouched)
+1. **Global Theme & Shared Primitives:**
+   - Promoted `lib/shared/widgets/clay_card.dart` (`ClayPalette`, `ClayBackground`, `ClayCard`, `ClayIconBubble`, `ClayRowTile`, `ClayPill`, `ClayIconButton`); kept `lib/features/dashboard/widgets/clay_card.dart` as a re-export.
+   - Updated `lib/core/theme/app_theme.dart` (`AppTheme.light()`) to the unified Claymorphism palette (`#E7EDF6 → #EDF1F8 → #F3F0F7` canvas, `#F2F5FB` cards, `#5B6CF9` indigo primary, `#1E293B` / `#64748B` slate ink, rounded `26px` cards, `18px` inputs/buttons, `32px` sheets).
+   - Swapped `AmbientGlassBackground` → `ClayBackground` in `lib/main.dart` and restyled `_SplashScreen` in Claymorphism.
+   - Delegated `GlassCard` / `AmbientGlassBackground` in `lib/shared/widgets/glass_card.dart` to `ClayCard` / `ClayBackground`.
+2. **Shared Widgets & Shell:**
+   - Restyled `kpi_card.dart`, `status_filter_dropdown.dart`, `count_badge.dart`, `status_badge.dart`, `confirm_action_sheet.dart`, `stockflow_loading_skeleton.dart`, `empty_state_view.dart`, `stockflow_section_header.dart`, and `stockflow_spline_chart.dart`.
+   - Redesigned `app_shell.dart` (light matte clay `AppBar` with `ClayIconButton`s, light clay `Drawer` with `ClayCard` identity header & indigo active pill, puffy floating clay bottom dock with glowing center Quick Action orb) and `home_hub_screen.dart` (indigo clay identity hero + 2-column `ClayCard` / `ClayIconBubble` module grid).
+   - Swept and fixed dark-background white/light text in `audit_logs_screen.dart`, `stock_in_screen.dart`, `stock_out_screen.dart`, `requests_screen.dart`, `request_form_screen.dart`, and `returns_screen.dart`.
+   - Removed redundant inner `ClayBackground` & `Theme` wrapper from `dashboard_screen.dart`.
+   - `lib/features/login/login_screen.dart` intentionally left untouched as requested.
+
+### 2026-12-22 — Session 51: Claymorphism Dashboard Redesign
+1. **Files Created / Updated:**
+   - `lib/features/dashboard/widgets/clay_card.dart` — Created reusable Claymorphism primitives (`ClayPalette`, `ClayCard`, `ClayIconBubble`, `ClayRowTile`, `ClayPill`) featuring dual outer shadows (soft bottom-right slate-blue + top-left white highlight), inflated gradient faces, crisp white specular rim borders, and `AnimatedScale` press feedback.
+   - `lib/features/dashboard/widgets/category_donut_chart.dart` — Added optional `clayStyle` mode with rounded-cap arcs, soft pastel palette, inflated 3D center disc, and puffy legend rows.
+   - `lib/features/dashboard/dashboard_screen.dart` — Applied Claymorphism exclusively to the Dashboard: soft matte pastel canvas (`#E7EDF6` → `#EDF1F8` → `#F3F0F7` with subtle radial pools), inflated indigo hero banner, `_ClayKpiCard` 2×2 grid, puffy Quick Actions tiles, clay-styled Donut & Monthly Consumption Trend cards, and `ClayRowTile` / `ClayPill` panels (`Low Stock`, `Top Used`, `Current Stock Ledger`, `Expiry Tracking`, `Recent Activity`). Other screens retain their existing theme.
+
 ### 2026-12-19 — Session 50: Tighten `LiquidGlassBar` Outer Transparent Layer
 1. **Files Updated:**
    - `shaders/liquid_glass.frag` — Replaced the wide `outerGlow` / `outerAlpha` halo outside the liquid glass shape (`inM <= 0.001`) with a tight `6px` bottom-edge shadow so there is no dark/transparent slab above the bar.

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/auth/auth_store.dart';
+import '../../core/models/api_response.dart';
 import '../../core/network/api_client.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/empty_state_view.dart';
@@ -85,19 +86,39 @@ class _StockOutFormScreenState extends State<StockOutFormScreen> {
       _isLoadingRequests = true;
       _error = null;
     });
+    const emptyPage = PageResult<RequestSummary>(
+      content: [],
+      page: 0,
+      size: 50,
+      totalElements: 0,
+      totalPages: 1,
+      last: true,
+    );
     try {
+      // Fetch APPROVED, PARTIAL, and PARTIALLY_ISSUED in parallel (matching web app)
+      // because backend may return HTTP 200 with empty content for one of the partial names.
       final results = await Future.wait([
         _reqService.getRequests(status: 'APPROVED', page: 0, size: 50),
         _reqService
+            .getRequests(status: 'PARTIAL', page: 0, size: 50)
+            .catchError((_) => emptyPage),
+        _reqService
             .getRequests(status: 'PARTIALLY_ISSUED', page: 0, size: 50)
-            .catchError((_) => _reqService.getRequests(
-                  status: 'PARTIAL',
-                  page: 0,
-                  size: 50,
-                )),
+            .catchError((_) => emptyPage),
       ]);
       if (!mounted) return;
-      final merged = [...results[0].content, ...results[1].content];
+      final seenIds = <int>{};
+      final merged = [
+        ...results[0].content,
+        ...results[1].content,
+        ...results[2].content,
+      ].where((req) {
+        if (!seenIds.add(req.requestId)) return false;
+        final status = req.status.toUpperCase();
+        return status != 'ISSUED' &&
+            status != 'CANCELLED' &&
+            status != 'REJECTED';
+      }).toList();
       setState(() {
         _approvedRequests = merged;
         _isLoadingRequests = false;
@@ -236,28 +257,30 @@ class _StockOutFormScreenState extends State<StockOutFormScreen> {
   String _formatDate(DateTime d) =>
       '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
+  bool _isPartialStatus(String status) {
+    final s = status.toUpperCase();
+    return s == 'PARTIALLY_ISSUED' || s == 'PARTIAL';
+  }
+
   List<RequestSummary> get _filteredRequests {
     if (_statusFilter == 'ALL') return _approvedRequests;
     if (_statusFilter == 'PARTIALLY_ISSUED') {
       return _approvedRequests
-          .where(
-            (r) =>
-                r.status == 'PARTIALLY_ISSUED' || r.status == 'PARTIAL',
-          )
+          .where((r) => _isPartialStatus(r.status))
           .toList();
     }
-    return _approvedRequests.where((r) => r.status == _statusFilter).toList();
+    return _approvedRequests
+        .where((r) => r.status.toUpperCase() == _statusFilter)
+        .toList();
   }
 
   @override
   Widget build(BuildContext context) {
-    final approvedCount =
-        _approvedRequests.where((r) => r.status == 'APPROVED').length;
-    final partialCount = _approvedRequests
-        .where(
-          (r) => r.status == 'PARTIALLY_ISSUED' || r.status == 'PARTIAL',
-        )
+    final approvedCount = _approvedRequests
+        .where((r) => r.status.toUpperCase() == 'APPROVED')
         .length;
+    final partialCount =
+        _approvedRequests.where((r) => _isPartialStatus(r.status)).length;
     final visibleRequests = _filteredRequests;
 
     return Scaffold(

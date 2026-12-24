@@ -4,7 +4,21 @@
 
 ---
 
-## High-Contrast Pure Black & Crisp White Cards *(Active)*
+## Unified Claymorphism — Soft Matte Pastel & Indigo *(Active)*
+**Design System:** App-wide Claymorphism (excluding `LoginScreen`) with inflated pastel surfaces, dual shadows, and soft indigo/emerald/amber/coral accents.
+
+| Token / Role | Hex | Name | Usage in StockFlow IMS |
+| :--- | :--- | :--- | :--- |
+| `ClayPalette.canvasTop/Mid/Bottom` | `#E7EDF6` → `#EDF1F8` → `#F3F0F7` | Cool Mist → Soft Lavender | Global matte clay background (`ClayBackground`) |
+| `ClayPalette.surface` | `#F2F5FB` | Soft Clay | Inflated `ClayCard`, `AppBar`, `Drawer`, floating bottom dock & inputs |
+| `ClayPalette.shadowDark` / `shadowLight` | `#BCC8DC` / `#FFFFFF` | Cool Slate / Pure White | Dual outer shadows (bottom-right drop + top-left highlight) |
+| `brandPrimary` / `ClayPalette.indigo` | `#5B6CF9` | Soft Indigo | Primary CTAs, hero banners, active tabs/nav orb |
+| `brandAccent` / `ClayPalette.sky` | `#0EA5E9` | Sky Blue | Secondary accents & radial aura |
+| `ClayPalette.inkPrimary` / `inkSecondary` | `#1E293B` / `#64748B` | Deep Slate / Slate | High-contrast readable text across all clay surfaces |
+
+---
+
+## High-Contrast Pure Black & Crisp White Cards *(Archived Trial)*
 **Design System:** Pure `#000000` Normal Black Background + Crisp `#FFFFFF` White Cards with Saturated Module Accents
 
 | Token / Role | Hex | Name | Usage in StockFlow IMS |

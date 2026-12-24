@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'clay_card.dart';
+
 /// Consistent section header with optional subtitle/count and trailing action.
 class StockFlowSectionHeader extends StatelessWidget {
   const StockFlowSectionHeader({
@@ -16,7 +18,6 @@ class StockFlowSectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -28,7 +29,8 @@ class StockFlowSectionHeader extends StatelessWidget {
               Text(
                 title,
                 style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w800,
+                  color: ClayPalette.inkPrimary,
                   letterSpacing: -0.1,
                 ),
               ),
@@ -37,7 +39,7 @@ class StockFlowSectionHeader extends StatelessWidget {
                 Text(
                   subtitle!,
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
+                    color: ClayPalette.inkSecondary,
                   ),
                 ),
               ],

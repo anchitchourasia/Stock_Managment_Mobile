@@ -5,7 +5,7 @@ class ApiConfig {
 
   static const String externalHost = 'https://103.85.92.70';
   static const String gatewayBaseUrl =
-      '$internalHost/api-gateway-0.0.1-SNAPSHOT';
+      '$externalHost/api-gateway-0.0.1-SNAPSHOT';
   static const String internalBaseUrl =
       'https://192.168.9.228/api-gateway-0.0.1-SNAPSHOT';
 

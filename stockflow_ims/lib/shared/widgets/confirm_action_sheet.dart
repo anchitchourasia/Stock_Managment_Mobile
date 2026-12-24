@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
+import 'clay_card.dart';
 
 enum ConfirmTone { primary, warning, danger }
 
@@ -73,14 +74,11 @@ Future<ConfirmActionResult> showConfirmActionSheet(
               const SizedBox(height: 16),
               Row(
                 children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: accent.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Icon(icon, color: accent, size: 24),
+                  ClayIconBubble(
+                    icon: icon,
+                    color: accent,
+                    size: 46,
+                    iconSize: 23,
                   ),
                   const SizedBox(width: 12),
                   Expanded(

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
-import 'glass_card.dart';
+import 'clay_card.dart';
 
-/// Frosted-glass KPI tile with accent radial glow, tactile tap-scale feedback,
-/// and tabular numeral value.
+/// Claymorphism KPI tile with puffy 3D icon bubble, dual shadows,
+/// tactile press-scale feedback, and tabular numeral value.
 class KpiCard extends StatelessWidget {
   const KpiCard({
     super.key,
@@ -26,45 +26,46 @@ class KpiCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final canTap = onTap != null;
 
-    return GlassCard(
+    return ClayCard(
       onTap: onTap,
       accentColor: accentColor,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      borderRadius: 24,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Row(
             children: [
-              Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  color: accentColor.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(11),
-                  border: Border.all(
-                    color: accentColor.withValues(alpha: 0.28),
-                  ),
-                ),
-                child: Icon(
-                  icon,
-                  size: 18,
-                  color: accentColor,
-                ),
+              ClayIconBubble(
+                icon: icon,
+                color: accentColor,
+                size: 38,
+                iconSize: 19,
               ),
               const Spacer(),
               if (canTap)
-                Icon(
-                  Icons.chevron_right_rounded,
-                  size: 18,
-                  color: scheme.onSurfaceVariant,
+                Container(
+                  width: 24,
+                  height: 24,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: ClayPalette.surfaceTint,
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.9),
+                    ),
+                  ),
+                  child: const Icon(
+                    Icons.chevron_right_rounded,
+                    size: 16,
+                    color: ClayPalette.inkSecondary,
+                  ),
                 ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           Flexible(
             child: FittedBox(
               fit: BoxFit.scaleDown,
@@ -74,6 +75,7 @@ class KpiCard extends StatelessWidget {
                 maxLines: 1,
                 style: theme.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w800,
+                  color: ClayPalette.inkPrimary,
                   fontFeatures: AppTheme.tabularNumberStyle.fontFeatures,
                 ),
               ),
@@ -86,17 +88,25 @@ class KpiCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.bodySmall?.copyWith(
               fontWeight: FontWeight.w700,
+              color: ClayPalette.inkPrimary,
             ),
           ),
           Row(
             children: [
               Container(
-                width: 12,
-                height: 3,
-                margin: const EdgeInsets.only(right: 5),
+                width: 14,
+                height: 4,
+                margin: const EdgeInsets.only(right: 6),
                 decoration: BoxDecoration(
                   color: accentColor,
                   borderRadius: BorderRadius.circular(999),
+                  boxShadow: [
+                    BoxShadow(
+                      color: accentColor.withValues(alpha: 0.35),
+                      blurRadius: 4,
+                      offset: const Offset(0, 1),
+                    ),
+                  ],
                 ),
               ),
               Expanded(
@@ -105,7 +115,7 @@ class KpiCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.labelSmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
+                    color: ClayPalette.inkSecondary,
                   ),
                 ),
               ),

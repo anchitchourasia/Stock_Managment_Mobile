@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 
 import '../../core/auth/auth_store.dart';
 import '../../core/theme/app_theme.dart';
+import '../../shared/widgets/clay_card.dart';
 import '../../shared/widgets/confirm_action_sheet.dart';
 import '../../shared/widgets/count_badge.dart';
-import '../../shared/widgets/glass_card.dart';
 import '../../shared/widgets/liquid_glass_bar.dart';
 import '../../shared/widgets/stockflow_3d_cube.dart';
 import '../audit_logs/audit_logs_screen.dart';
@@ -491,31 +491,78 @@ class _AppShellState extends State<AppShell> {
         ? Icons.inventory_2_rounded
         : Icons.assignment_rounded;
 
-    return Scaffold(
+    return PopScope(
+      canPop: currentDest.key == 'home',
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        final scaffoldState = _scaffoldKey.currentState;
+        if (scaffoldState?.isDrawerOpen == true) {
+          scaffoldState?.closeDrawer();
+          return;
+        }
+        if (_activeKey != 'home') {
+          _selectModule('home');
+        }
+      },
+      child: Scaffold(
       key: _scaffoldKey,
       extendBody: true,
       appBar: AppBar(
+        backgroundColor: ClayPalette.canvasTop.withValues(alpha: 0.92),
+        foregroundColor: ClayPalette.inkPrimary,
         leading: currentDest.key != 'home'
-            ? IconButton(
-                tooltip: 'Back to Home',
-                onPressed: () => _selectModule('home'),
-                icon: const Icon(Icons.arrow_back_rounded),
+            ? Padding(
+                padding: const EdgeInsets.only(left: 10),
+                child: Center(
+                  child: ClayIconButton(
+                    icon: Icons.arrow_back_rounded,
+                    tooltip: 'Back to Home',
+                    size: 38,
+                    iconSize: 20,
+                    onPressed: () => _selectModule('home'),
+                  ),
+                ),
               )
-            : null,
-        titleSpacing: 4,
+            : Padding(
+                padding: const EdgeInsets.only(left: 10),
+                child: Center(
+                  child: ClayIconButton(
+                    icon: Icons.menu_rounded,
+                    tooltip: 'Open Menu',
+                    size: 38,
+                    iconSize: 20,
+                    onPressed: () => _scaffoldKey.currentState?.openDrawer(),
+                  ),
+                ),
+              ),
+        titleSpacing: 10,
         title: Row(
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: Image.asset(
-                'assets/images/heg logo.jpg',
-                height: 26,
-                width: 26,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => const Icon(
-                  Icons.inventory_2_rounded,
-                  size: 22,
-                  color: AppTheme.brandPrimary,
+            Container(
+              padding: const EdgeInsets.all(2),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(10),
+                boxShadow: [
+                  BoxShadow(
+                    color: ClayPalette.shadowDark.withValues(alpha: 0.45),
+                    offset: const Offset(2, 3),
+                    blurRadius: 6,
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.asset(
+                  'assets/images/heg logo.jpg',
+                  height: 26,
+                  width: 26,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => const Icon(
+                    Icons.inventory_2_rounded,
+                    size: 22,
+                    color: ClayPalette.indigo,
+                  ),
                 ),
               ),
             ),
@@ -525,124 +572,152 @@ class _AppShellState extends State<AppShell> {
                 currentDest.label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w800),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  color: ClayPalette.inkPrimary,
+                ),
               ),
             ),
           ],
         ),
         actions: [
-          IconButton(
+          ClayIconButton(
             tooltip: 'Quick Jump',
+            icon: Icons.search_rounded,
+            size: 38,
+            iconSize: 19,
             onPressed: () => _openQuickSearch(destinations),
-            icon: const Icon(Icons.search_rounded),
           ),
-          IconButton(
+          const SizedBox(width: 8),
+          ClayIconButton(
             tooltip: 'Notifications',
+            icon: Icons.notifications_outlined,
+            size: 38,
+            iconSize: 19,
             onPressed: _openNotificationsSheet,
-            icon: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                const Icon(Icons.notifications_outlined),
-                if (_notifications.isNotEmpty)
-                  Positioned(
-                    right: -6,
-                    top: -6,
-                    child: CountBadge(
-                      count: _notifications.length,
-                      alert: true,
-                    ),
-                  ),
-              ],
-            ),
+            badge: _notifications.isNotEmpty
+                ? CountBadge(count: _notifications.length, alert: true)
+                : null,
           ),
+          const SizedBox(width: 12),
         ],
       ),
       drawer: _buildWebSidebarDrawer(context, destinations, currentDest.key),
-      body: AmbientGlassBackground(
+      body: ClayBackground(
         child: LiquidGlassBarInset(
-          bottomInset: 72,
+          bottomInset: 86,
           child: _buildBody(currentDest.key),
         ),
       ),
       bottomNavigationBar: SafeArea(
         top: false,
-        child: LiquidGlassBar(
-          activeIndex: currentDest.key == 'home'
-              ? 0
-              : currentDest.key == 'dashboard'
-                  ? 1
-                  : currentDest.key == secondKey
-                      ? 3
-                      : 4,
+        child: Container(
+          margin: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+          height: 72,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(32),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFFFFFFFF), Color(0xFFF0F4FA), Color(0xFFE5ECF6)],
+              stops: [0.0, 0.55, 1.0],
+            ),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.92),
+              width: 1.5,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: ClayPalette.shadowDark.withValues(alpha: 0.65),
+                offset: const Offset(0, 10),
+                blurRadius: 22,
+                spreadRadius: -2,
+              ),
+              const BoxShadow(
+                color: Colors.white,
+                offset: Offset(-4, -4),
+                blurRadius: 12,
+              ),
+            ],
+          ),
           child: Row(
             children: [
-                _NavSlot(
-                  label: 'Home',
-                  icon: Icons.home_outlined,
-                  selectedIcon: Icons.home_rounded,
-                  selected: currentDest.key == 'home',
-                  onTap: () => _selectModule('home'),
-                ),
-                _NavSlot(
-                  label: 'Dashboard',
-                  icon: Icons.dashboard_outlined,
-                  selectedIcon: Icons.dashboard_rounded,
-                  selected: currentDest.key == 'dashboard',
-                  onTap: () => _selectModule('dashboard'),
-                ),
-                Expanded(
-                  child: Center(
-                    child: InkWell(
-                      onTap: () => _openCenterQuickActionSheet(destinations),
-                      borderRadius: BorderRadius.circular(999),
-                      child: Container(
-                        width: 48,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              AppTheme.brandAccent,
-                              AppTheme.brandPrimary,
-                            ],
-                          ),
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color:
-                                  AppTheme.brandPrimary.withValues(alpha: 0.42),
-                              blurRadius: 14,
-                              offset: const Offset(0, 4),
-                            ),
+              _NavSlot(
+                label: 'Home',
+                icon: Icons.home_outlined,
+                selectedIcon: Icons.home_rounded,
+                selected: currentDest.key == 'home',
+                onTap: () => _selectModule('home'),
+              ),
+              _NavSlot(
+                label: 'Dashboard',
+                icon: Icons.dashboard_outlined,
+                selectedIcon: Icons.dashboard_rounded,
+                selected: currentDest.key == 'dashboard',
+                onTap: () => _selectModule('dashboard'),
+              ),
+              Expanded(
+                child: Center(
+                  child: GestureDetector(
+                    onTap: () => _openCenterQuickActionSheet(destinations),
+                    child: Container(
+                      width: 50,
+                      height: 50,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: const LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            Color(0xFF7C8CFF),
+                            Color(0xFF5B6CF9),
+                            Color(0xFF4452D6),
                           ],
                         ),
-                        child: const Icon(
-                          Icons.qr_code_scanner_rounded,
-                          color: AppTheme.onBrandPrimary,
-                          size: 24,
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.55),
+                          width: 1.4,
                         ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: ClayPalette.indigo.withValues(alpha: 0.45),
+                            blurRadius: 14,
+                            offset: const Offset(0, 6),
+                          ),
+                          const BoxShadow(
+                            color: Colors.white,
+                            offset: Offset(-2, -2),
+                            blurRadius: 6,
+                          ),
+                        ],
+                      ),
+                      child: const Icon(
+                        Icons.qr_code_scanner_rounded,
+                        color: Colors.white,
+                        size: 24,
                       ),
                     ),
                   ),
                 ),
-                _NavSlot(
-                  label: secondLabel,
-                  icon: secondIcon,
-                  selectedIcon: secondSelectedIcon,
-                  selected: currentDest.key == secondKey,
-                  onTap: () => _selectModule(secondKey),
-                ),
-                _NavSlot(
-                  label: 'More',
-                  icon: Icons.menu_rounded,
-                  selectedIcon: Icons.menu_rounded,
-                  selected: false,
-                  onTap: () => _scaffoldKey.currentState?.openDrawer(),
-                ),
+              ),
+              _NavSlot(
+                label: secondLabel,
+                icon: secondIcon,
+                selectedIcon: secondSelectedIcon,
+                selected: currentDest.key == secondKey,
+                onTap: () => _selectModule(secondKey),
+              ),
+              _NavSlot(
+                label: 'More',
+                icon: Icons.menu_rounded,
+                selectedIcon: Icons.menu_rounded,
+                selected: false,
+                onTap: () => _scaffoldKey.currentState?.openDrawer(),
+              ),
             ],
           ),
         ),
+      ),
       ),
     );
   }
@@ -666,30 +741,47 @@ class _AppShellState extends State<AppShell> {
       child: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [AppTheme.spotlightBg, AppTheme.spotlightBgDeep],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [ClayPalette.canvasTop, ClayPalette.canvasMid, ClayPalette.canvasBottom],
           ),
         ),
         child: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Brand header (matches web .brand)
+              // Brand header
               Padding(
                 padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
                 child: Row(
                   children: [
                     Container(
-                      width: 44,
-                      height: 44,
+                      width: 46,
+                      height: 46,
                       padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
-                        color: AppTheme.brandAccent.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: AppTheme.brandAccent.withValues(alpha: 0.35),
+                        gradient: const LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [Color(0xFFFFFFFF), Color(0xFFE7EDF6)],
                         ),
+                        borderRadius: BorderRadius.circular(15),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.9),
+                          width: 1.2,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: ClayPalette.shadowDark.withValues(alpha: 0.45),
+                            offset: const Offset(3, 4),
+                            blurRadius: 8,
+                          ),
+                          const BoxShadow(
+                            color: Colors.white,
+                            offset: Offset(-2, -2),
+                            blurRadius: 6,
+                          ),
+                        ],
                       ),
                       child: const StockFlow3dCube(size: 34, animate: false),
                     ),
@@ -701,9 +793,9 @@ class _AppShellState extends State<AppShell> {
                           Text(
                             'Inventory &',
                             style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
+                              fontSize: 15.5,
+                              fontWeight: FontWeight.w800,
+                              color: ClayPalette.inkPrimary,
                               height: 1.2,
                             ),
                           ),
@@ -711,7 +803,8 @@ class _AppShellState extends State<AppShell> {
                             'Asset Management',
                             style: TextStyle(
                               fontSize: 12.5,
-                              color: Color(0xFF94A3B8),
+                              color: ClayPalette.inkSecondary,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ],
@@ -720,150 +813,146 @@ class _AppShellState extends State<AppShell> {
                   ],
                 ),
               ),
-              // Perforated dot strip (matches web .perf-strip)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: List.generate(
-                    18,
-                    (_) => Container(
-                      width: 4,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.28),
-                        borderRadius: BorderRadius.circular(1),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              // User identity pill (tap to open Profile)
+              // User identity clay card (tap to open Profile)
               Padding(
                 padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(16),
+                child: ClayCard(
+                  borderRadius: 22,
+                  padding: const EdgeInsets.all(13),
+                  accentColor: ClayPalette.indigo,
                   onTap: () {
                     Navigator.pop(context);
                     _selectModule('profile');
                   },
-                  child: Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.06),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.08),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        if (widget.authStore.avatarAsset != null) ...[
-                          ClipOval(
-                            child: Image.asset(
-                              widget.authStore.avatarAsset!,
-                              width: 38,
-                              height: 38,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                        ],
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                displayName,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 14,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                'Emp #${session?.empCode ?? ''} • $dept',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Color(0xFF94A3B8),
-                                  fontSize: 11.5,
-                                  fontFeatures: AppTheme.tabularFigures,
-                                ),
-                              ),
-                              if (rolesText.isNotEmpty) ...[
-                                const SizedBox(height: 6),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 3,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppTheme.brandPrimary
-                                        .withValues(alpha: 0.20),
-                                    borderRadius: BorderRadius.circular(999),
-                                  ),
-                                  child: Text(
-                                    rolesText,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: AppTheme.brandPrimary,
-                                      fontSize: 10.5,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ],
+                  child: Row(
+                    children: [
+                      if (widget.authStore.avatarAsset != null) ...[
+                        ClipOval(
+                          child: Image.asset(
+                            widget.authStore.avatarAsset!,
+                            width: 40,
+                            height: 40,
+                            fit: BoxFit.cover,
                           ),
                         ),
-                        const Icon(
-                          Icons.chevron_right_rounded,
-                          size: 18,
-                          color: Colors.white54,
-                        ),
+                        const SizedBox(width: 10),
                       ],
-                    ),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              displayName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: ClayPalette.inkPrimary,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 14,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'Emp #${session?.empCode ?? ''} • $dept',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: ClayPalette.inkSecondary,
+                                fontSize: 11.5,
+                                fontFeatures: AppTheme.tabularFigures,
+                              ),
+                            ),
+                            if (rolesText.isNotEmpty) ...[
+                              const SizedBox(height: 6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 9,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: ClayPalette.indigoSoft,
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Text(
+                                  rolesText,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: ClayPalette.indigo,
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        size: 18,
+                        color: ClayPalette.inkSecondary,
+                      ),
+                    ],
                   ),
                 ),
               ),
               Expanded(
                 child: ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
                   itemCount: destinations.length,
                   itemBuilder: (_, idx) {
                     final d = destinations[idx];
                     final selected = d.key == activeKey;
                     return Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
+                      padding: const EdgeInsets.only(bottom: 6),
                       child: Material(
-                        color: selected
-                            ? const Color(0xFF3B82F6).withValues(alpha: 0.22)
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(14),
+                        color: Colors.transparent,
+                        borderRadius: BorderRadius.circular(18),
                         child: InkWell(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(18),
                           onTap: () {
                             Navigator.pop(context);
                             _selectModule(d.key);
                           },
-                          child: Padding(
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
                             padding: const EdgeInsets.symmetric(
                               horizontal: 14,
-                              vertical: 12,
+                              vertical: 11,
                             ),
+                            decoration: selected
+                                ? BoxDecoration(
+                                    borderRadius: BorderRadius.circular(18),
+                                    gradient: const LinearGradient(
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                      colors: [
+                                        Color(0xFF7C8CFF),
+                                        Color(0xFF5B6CF9),
+                                      ],
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: ClayPalette.indigo
+                                            .withValues(alpha: 0.34),
+                                        offset: const Offset(2, 4),
+                                        blurRadius: 10,
+                                      ),
+                                    ],
+                                  )
+                                : BoxDecoration(
+                                    borderRadius: BorderRadius.circular(18),
+                                    color: Colors.transparent,
+                                  ),
                             child: Row(
                               children: [
                                 Icon(
                                   selected ? d.selectedIcon : d.icon,
                                   size: 20,
                                   color: selected
-                                      ? const Color(0xFF93C5FD)
-                                      : const Color(0xFF94A3B8),
+                                      ? Colors.white
+                                      : ClayPalette.inkSecondary,
                                 ),
                                 const SizedBox(width: 12),
                                 Expanded(
@@ -872,20 +961,20 @@ class _AppShellState extends State<AppShell> {
                                     style: TextStyle(
                                       color: selected
                                           ? Colors.white
-                                          : const Color(0xFFCBD5E1),
+                                          : ClayPalette.inkPrimary,
                                       fontWeight: selected
-                                          ? FontWeight.w700
-                                          : FontWeight.w500,
+                                          ? FontWeight.w800
+                                          : FontWeight.w600,
                                       fontSize: 14,
                                     ),
                                   ),
                                 ),
                                 if (selected)
                                   Container(
-                                    width: 6,
-                                    height: 6,
+                                    width: 7,
+                                    height: 7,
                                     decoration: const BoxDecoration(
-                                      color: Color(0xFF60A5FA),
+                                      color: Colors.white,
                                       shape: BoxShape.circle,
                                     ),
                                   ),
@@ -899,26 +988,38 @@ class _AppShellState extends State<AppShell> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 14),
-                child: ListTile(
-                  leading: const Icon(
-                    Icons.logout_rounded,
-                    color: Color(0xFFFCA5A5),
-                  ),
-                  title: const Text(
-                    'Logout',
-                    style: TextStyle(
-                      color: Color(0xFFFCA5A5),
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+                padding: const EdgeInsets.fromLTRB(14, 6, 14, 14),
+                child: ClayCard(
+                  borderRadius: 18,
+                  baseColor: ClayPalette.coralSoft,
+                  accentColor: ClayPalette.coral,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
                   ),
                   onTap: () {
                     Navigator.pop(context);
                     _confirmSignOut();
                   },
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.logout_rounded,
+                        color: ClayPalette.coral,
+                        size: 19,
+                      ),
+                      SizedBox(width: 8),
+                      Text(
+                        'Logout',
+                        style: TextStyle(
+                          color: ClayPalette.coral,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -998,41 +1099,40 @@ class _NavSlot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? Colors.white : const Color(0x99E2E8F0);
+    final color = selected ? ClayPalette.indigo : ClayPalette.inkSecondary;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
     return Expanded(
       child: InkWell(
         onTap: onTap,
+        borderRadius: BorderRadius.circular(24),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             AnimatedContainer(
               duration: reduceMotion
                   ? Duration.zero
-                  : const Duration(milliseconds: 360),
+                  : const Duration(milliseconds: 240),
               curve: Curves.easeOutCubic,
-              transform: Matrix4.translationValues(
-                0,
-                selected ? -9.0 : 0.0,
-                0,
-              )..scaleByDouble(
-                  selected ? 1.12 : 1.0,
-                  selected ? 1.12 : 1.0,
-                  1.0,
-                  1.0,
-                ),
-              transformAlignment: Alignment.center,
-              child: Icon(selected ? selectedIcon : icon, size: 22, color: color),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+              decoration: BoxDecoration(
+                color: selected ? ClayPalette.indigoSoft : Colors.transparent,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Icon(
+                selected ? selectedIcon : icon,
+                size: 21,
+                color: color,
+              ),
             ),
-            const SizedBox(height: 3),
+            const SizedBox(height: 2),
             Text(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 11,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                fontSize: 10.5,
+                fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
                 color: color,
               ),
             ),
@@ -1058,31 +1158,32 @@ class _QuickSheetTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
-      child: Container(
-        width: 98,
+    return SizedBox(
+      width: 98,
+      child: ClayCard(
+        onTap: onTap,
+        accentColor: color,
+        borderRadius: 20,
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-        decoration: AppTheme.paperCardDecoration(context, radius: 18),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(13),
-              ),
-              child: Icon(icon, color: color, size: 22),
+            ClayIconBubble(
+              icon: icon,
+              color: color,
+              size: 42,
+              iconSize: 20,
             ),
             const SizedBox(height: 8),
             Text(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                color: ClayPalette.inkPrimary,
+              ),
             ),
           ],
         ),

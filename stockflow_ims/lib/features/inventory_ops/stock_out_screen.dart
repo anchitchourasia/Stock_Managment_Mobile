@@ -430,20 +430,22 @@ class _StockOutScreenState extends State<StockOutScreen> {
                       'Dispatch Records',
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w800,
-                            color: Colors.white,
+                            color: const Color(0xFF1E293B),
                           ),
                     ),
                     Text(
                       'Request-grouped FIFO dispatch ledger & batch trace',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: const Color(0xFFCBD5E1),
+                            color: const Color(0xFF64748B),
                           ),
                     ),
                   ],
                 ),
               ),
               TextButton.icon(
-                style: TextButton.styleFrom(foregroundColor: Colors.white),
+                style: TextButton.styleFrom(
+                  foregroundColor: const Color(0xFF5B6CF9),
+                ),
                 onPressed: groups.isEmpty ? null : () => _copyCsv(groups),
                 icon: const Icon(Icons.download_outlined, size: 18),
                 label: const Text('Export CSV'),
@@ -455,6 +457,7 @@ class _StockOutScreenState extends State<StockOutScreen> {
           // 4 KPI Cards (2x2 Grid)
           GridView.count(
             crossAxisCount: 2,
+            padding: EdgeInsets.zero,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 10,

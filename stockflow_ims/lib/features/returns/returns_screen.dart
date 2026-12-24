@@ -172,8 +172,8 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
                   child: Text(
                     '${_returns.length} return(s) loaded',
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: const Color(0xFFE2E8F0),
-                      fontWeight: FontWeight.w600,
+                      color: const Color(0xFF64748B),
+                      fontWeight: FontWeight.w700,
                       fontFeatures: AppTheme.tabularFigures,
                     ),
                   ),

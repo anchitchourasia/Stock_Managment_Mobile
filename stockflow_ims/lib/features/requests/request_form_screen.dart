@@ -346,14 +346,15 @@ class _RequestFormScreenState extends State<RequestFormScreen> {
                               'Requested Items',
                               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                                     fontWeight: FontWeight.w800,
-                                    color: Colors.white,
+                                    color: const Color(0xFF1E293B),
                                   ),
                             ),
                             const Spacer(),
                             Text(
                               '${_lines.length} item${_lines.length == 1 ? '' : 's'}',
                               style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                                    color: const Color(0xFF94A3B8),
+                                    color: const Color(0xFF64748B),
+                                    fontWeight: FontWeight.w700,
                                   ),
                             ),
                           ],
@@ -483,10 +484,6 @@ class _RequestFormScreenState extends State<RequestFormScreen> {
                           );
                         }),
                         OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: Colors.white,
-                            side: const BorderSide(color: Colors.white54),
-                          ),
                           onPressed: () =>
                               setState(() => _lines.add(_DraftLine())),
                           icon: const Icon(Icons.add_rounded),

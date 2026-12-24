@@ -306,8 +306,8 @@ class _AuditLogsScreenState extends State<AuditLogsScreen> {
                 child: Text(
                   '$_totalElements audit entries',
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: const Color(0xFFCBD5E1),
-                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFF64748B),
+                    fontWeight: FontWeight.w700,
                     fontFeatures: AppTheme.tabularFigures,
                   ),
                 ),

@@ -16,7 +16,17 @@ class StatusBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: fg.withValues(alpha: 0.18)),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.85),
+          width: 1.1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: fg.withValues(alpha: 0.16),
+            offset: const Offset(1, 2),
+            blurRadius: 5,
+          ),
+        ],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

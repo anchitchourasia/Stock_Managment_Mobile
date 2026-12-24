@@ -429,3 +429,8 @@ Frosted glass needs soft depth behind it so translucent surfaces catch light:
 - **Shader Registration (`pubspec.yaml`):** Registered `shaders/liquid_glass.frag` under `flutter.shaders`.
 - **Shader Math (`liquid_glass.frag`):** Uses `#include <flutter/runtime_effect.glsl>` and a signed-distance rounded-pill (`sdRoundBox`) to render a Fresnel specular rim, subtle chromatic edge dispersion, and a slow caustic sheen driven by `uSize` and `uTime`.
 - **`LiquidGlassBar` (`liquid_glass_bar.dart`):** Caches `FragmentProgram.fromAsset`, pauses `AnimationController` when `MediaQuery.disableAnimationsOf(context)` is true, layers the `CustomPaint` shader over `BackdropFilter(sigmaX: 24, sigmaY: 24)`, and pairs with `Scaffold(extendBody: true)` in `app_shell.dart`.
+
+### 18.8 Claymorphism on the Dashboard (`clay_card.dart`, `dashboard_screen.dart`, `category_donut_chart.dart`)
+- **Core Recipe:** Authentic Claymorphism needs a soft matte mid-light canvas (`#E7EDF6` → `#EDF1F8` → `#F3F0F7`) so both **dual outer shadows** show clearly — a soft cool drop shadow (`offset: (6, 9)`, `blurRadius: 18`) on the bottom-right and a bright white highlight (`offset: (-5, -5)`, `blurRadius: 14`) on the top-left.
+- **Inflated Faces & Rim:** Each `ClayCard` combines a 3-stop top-left-to-bottom-right linear gradient, a crisp `1.4px` translucent white border, large rounded corners (`24–28px`), and an `AnimatedScale(0.965)` press animation.
+- **Scoped Override for Shared Charts:** Wrapping `StockFlowSplineChart` inside a `Theme` with `CardThemeData(color: Colors.transparent, elevation: 0, margin: EdgeInsets.zero)` lets it sit seamlessly inside a `ClayCard` without modifying its styling on other screens.

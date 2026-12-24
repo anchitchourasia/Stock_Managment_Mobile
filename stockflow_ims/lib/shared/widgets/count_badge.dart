@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
+import 'clay_card.dart';
 
-/// Pill count badge matching `.count-badge` / `.count-badge.alert` in web `styles.css`.
+/// Soft pastel clay pill count badge.
 class CountBadge extends StatelessWidget {
   const CountBadge({
     super.key,
@@ -17,35 +18,46 @@ class CountBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveDark =
-        onDark || Theme.of(context).brightness == Brightness.dark;
     final Color bg;
     final Color fg;
 
     if (alert) {
-      bg = effectiveDark
-          ? const Color(0xFFEF4444).withValues(alpha: 0.24)
-          : const Color(0xFFFEE2E2);
-      fg = effectiveDark ? const Color(0xFFFCA5A5) : AppTheme.dangerRed;
-    } else if (effectiveDark) {
-      bg = Colors.white.withValues(alpha: 0.14);
-      fg = AppTheme.paperLight;
+      bg = ClayPalette.coralSoft;
+      fg = ClayPalette.coral;
+    } else if (onDark) {
+      bg = Colors.white.withValues(alpha: 0.24);
+      fg = Colors.white;
     } else {
-      bg = const Color(0xFFE2E8F0);
-      fg = AppTheme.spotlightBg;
+      bg = ClayPalette.indigoSoft;
+      fg = ClayPalette.indigo;
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: ShapeDecoration(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2.5),
+      decoration: BoxDecoration(
         color: bg,
-        shape: const StadiumBorder(),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(
+          color: onDark
+              ? Colors.white.withValues(alpha: 0.4)
+              : Colors.white.withValues(alpha: 0.85),
+          width: 1.0,
+        ),
+        boxShadow: onDark
+            ? null
+            : [
+                BoxShadow(
+                  color: fg.withValues(alpha: 0.16),
+                  offset: const Offset(1, 2),
+                  blurRadius: 4,
+                ),
+              ],
       ),
       child: Text(
         '$count',
         style: TextStyle(
           fontSize: 11.5,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w800,
           color: fg,
           fontFeatures: AppTheme.tabularFigures,
         ),

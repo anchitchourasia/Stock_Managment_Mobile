@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
+import 'clay_card.dart';
 
 class SplinePoint {
   const SplinePoint({
@@ -54,12 +55,11 @@ class _StockFlowSplineChartState extends State<StockFlowSplineChart> {
             ? _selectedIndex!
             : pts.length - 1);
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+    return ClayCard(
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
             Row(
               children: [
                 Expanded(
@@ -226,7 +226,6 @@ class _StockFlowSplineChartState extends State<StockFlowSplineChart> {
               ),
             ],
           ],
-        ),
       ),
     );
   }

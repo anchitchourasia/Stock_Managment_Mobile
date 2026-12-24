@@ -173,8 +173,8 @@ class _RequestsScreenState extends State<RequestsScreen> {
                   child: Text(
                     '${_requests.length} request(s) loaded',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: const Color(0xFFE2E8F0),
-                          fontWeight: FontWeight.w600,
+                          color: const Color(0xFF64748B),
+                          fontWeight: FontWeight.w700,
                           fontFeatures: AppTheme.tabularFigures,
                         ),
                   ),

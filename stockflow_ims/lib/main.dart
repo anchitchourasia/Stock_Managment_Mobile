@@ -6,7 +6,7 @@ import 'core/auth/auth_store.dart';
 import 'core/theme/app_theme.dart';
 import 'features/login/login_screen.dart';
 import 'features/shell/app_shell.dart';
-import 'shared/widgets/glass_card.dart';
+import 'shared/widgets/clay_card.dart';
 import 'shared/widgets/stockflow_3d_cube.dart';
 
 /// Allows self-signed or expired HTTPS certificates for HEG's internal and
@@ -69,7 +69,7 @@ class _StockFlowAppState extends State<StockFlowApp> {
           theme: AppTheme.light(),
           darkTheme: AppTheme.light(),
           themeMode: ThemeMode.light,
-          builder: (context, child) => AmbientGlassBackground(
+          builder: (context, child) => ClayBackground(
             child: child ?? const SizedBox.shrink(),
           ),
           home: !_authStore.isInitialized
@@ -95,26 +95,24 @@ class _SplashScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [AppTheme.spotlightBg, AppTheme.spotlightBgDeep],
-          ),
-        ),
+      body: ClayBackground(
         child: SafeArea(
           child: Column(
             children: [
               const Spacer(),
-              const StockFlow3dCube(size: 108, animate: true),
-              const SizedBox(height: 22),
+              ClayCard(
+                borderRadius: 36,
+                padding: const EdgeInsets.all(22),
+                depth: 1.2,
+                child: const StockFlow3dCube(size: 88, animate: true),
+              ),
+              const SizedBox(height: 24),
               const Text(
                 'StockFlow',
                 style: TextStyle(
-                  fontSize: 28,
+                  fontSize: 30,
                   fontWeight: FontWeight.w800,
-                  color: Colors.white,
+                  color: ClayPalette.inkPrimary,
                   letterSpacing: -0.4,
                 ),
               ),
@@ -123,8 +121,8 @@ class _SplashScreen extends StatelessWidget {
                 'Inventory & Asset Management System',
                 style: TextStyle(
                   fontSize: 13.5,
-                  color: Color(0xFF93C5FD),
-                  fontWeight: FontWeight.w500,
+                  color: ClayPalette.inkSecondary,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               const Spacer(),
@@ -132,11 +130,11 @@ class _SplashScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(5),
+                    borderRadius: BorderRadius.circular(6),
                     child: Image.asset(
                       'assets/images/heg logo.jpg',
-                      height: 20,
-                      width: 20,
+                      height: 22,
+                      width: 22,
                       fit: BoxFit.cover,
                       errorBuilder: (_, _, _) => const SizedBox.shrink(),
                     ),
@@ -145,20 +143,23 @@ class _SplashScreen extends StatelessWidget {
                   const Text(
                     'HEG Limited',
                     style: TextStyle(
-                      color: Color(0xFF94A3B8),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
+                      color: ClayPalette.inkSecondary,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 16),
-              const SizedBox(
-                width: 140,
-                child: LinearProgressIndicator(
-                  minHeight: 3,
-                  backgroundColor: Color(0xFF1E3A6E),
-                  color: AppTheme.brandAccent,
+              SizedBox(
+                width: 150,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(999),
+                  child: const LinearProgressIndicator(
+                    minHeight: 5,
+                    backgroundColor: ClayPalette.indigoSoft,
+                    color: ClayPalette.indigo,
+                  ),
                 ),
               ),
               const SizedBox(height: 28),

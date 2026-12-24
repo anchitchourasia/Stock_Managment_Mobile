@@ -23,11 +23,13 @@ class CategoryDonutChart extends StatefulWidget {
     required this.slices,
     required this.centerValue,
     required this.centerLabel,
+    this.clayStyle = false,
   });
 
   final List<DonutSliceData> slices;
   final String centerValue;
   final String centerLabel;
+  final bool clayStyle;
 
   @override
   State<CategoryDonutChart> createState() => _CategoryDonutChartState();
@@ -45,12 +47,24 @@ class _CategoryDonutChartState extends State<CategoryDonutChart> {
     Color(0xFF2D2E2B), // Olive Charcoal
   ];
 
+  static const List<Color> _clayPalette = [
+    Color(0xFF5B6CF9), // Soft Indigo
+    Color(0xFF10B981), // Mint Emerald
+    Color(0xFFF59E0B), // Warm Amber
+    Color(0xFF0EA5E9), // Sky Blue
+    Color(0xFF8B5CF6), // Soft Violet
+    Color(0xFFF43F5E), // Coral Rose
+    Color(0xFF14B8A6), // Teal
+    Color(0xFF64748B), // Slate
+  ];
+
   int? _selectedIndex;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final palette = widget.clayStyle ? _clayPalette : _palette;
 
     if (widget.slices.isEmpty) {
       return Padding(
@@ -72,22 +86,54 @@ class _CategoryDonutChartState extends State<CategoryDonutChart> {
     return Column(
       children: [
         SizedBox(
-          width: 176,
-          height: 176,
+          width: 184,
+          height: 184,
           child: Stack(
             alignment: Alignment.center,
             children: [
               CustomPaint(
-                size: const Size(176, 176),
+                size: const Size(184, 184),
                 painter: _DonutPainter(
                   slices: widget.slices,
-                  palette: _palette,
+                  palette: palette,
                   selectedIndex: _selectedIndex,
-                  trackColor: scheme.surfaceContainerHighest.withValues(alpha: 0.4),
+                  trackColor: widget.clayStyle
+                      ? const Color(0xFFE3E9F3)
+                      : scheme.surfaceContainerHighest.withValues(alpha: 0.4),
+                  clayStyle: widget.clayStyle,
                 ),
               ),
+              if (widget.clayStyle)
+                Container(
+                  width: 108,
+                  height: 108,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFFFFFFFF), Color(0xFFEBF0F8)],
+                    ),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.9),
+                      width: 1.5,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFFBCC8DC).withValues(alpha: 0.55),
+                        offset: const Offset(4, 6),
+                        blurRadius: 12,
+                      ),
+                      const BoxShadow(
+                        color: Colors.white,
+                        offset: Offset(-4, -4),
+                        blurRadius: 10,
+                      ),
+                    ],
+                  ),
+                ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 28),
+                padding: const EdgeInsets.symmetric(horizontal: 34),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -99,6 +145,9 @@ class _CategoryDonutChartState extends State<CategoryDonutChart> {
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w800,
+                        color: widget.clayStyle
+                            ? const Color(0xFF1E293B)
+                            : null,
                         fontFeatures: AppTheme.tabularFigures,
                       ),
                     ),
@@ -111,7 +160,9 @@ class _CategoryDonutChartState extends State<CategoryDonutChart> {
                       textAlign: TextAlign.center,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.labelSmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
+                        color: widget.clayStyle
+                            ? const Color(0xFF64748B)
+                            : scheme.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -120,16 +171,16 @@ class _CategoryDonutChartState extends State<CategoryDonutChart> {
             ],
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 16),
         ...widget.slices.asMap().entries.map((entry) {
           final i = entry.key;
           final s = entry.value;
-          final color = _palette[i % _palette.length];
+          final color = palette[i % palette.length];
           final isSelected = _selectedIndex == i;
           final isDimmed = _selectedIndex != null && !isSelected;
 
           return InkWell(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(14),
             onTap: () => setState(
               () => _selectedIndex = isSelected ? null : i,
             ),
@@ -137,21 +188,60 @@ class _CategoryDonutChartState extends State<CategoryDonutChart> {
               duration: const Duration(milliseconds: 180),
               opacity: isDimmed ? 0.45 : 1.0,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                margin: widget.clayStyle
+                    ? const EdgeInsets.symmetric(vertical: 3)
+                    : EdgeInsets.zero,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                 decoration: BoxDecoration(
-                  color: isSelected
-                      ? color.withValues(alpha: 0.09)
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(10),
+                  color: widget.clayStyle
+                      ? (isSelected
+                          ? color.withValues(alpha: 0.14)
+                          : const Color(0xFFEDF1F8))
+                      : (isSelected
+                          ? color.withValues(alpha: 0.09)
+                          : Colors.transparent),
+                  borderRadius: BorderRadius.circular(widget.clayStyle ? 14 : 10),
+                  border: widget.clayStyle
+                      ? Border.all(
+                          color: isSelected
+                              ? color.withValues(alpha: 0.40)
+                              : Colors.white.withValues(alpha: 0.8),
+                        )
+                      : null,
+                  boxShadow: widget.clayStyle
+                      ? [
+                          BoxShadow(
+                            color:
+                                const Color(0xFFBCC8DC).withValues(alpha: 0.28),
+                            offset: const Offset(2, 3),
+                            blurRadius: 6,
+                          ),
+                          const BoxShadow(
+                            color: Colors.white,
+                            offset: Offset(-2, -2),
+                            blurRadius: 5,
+                          ),
+                        ]
+                      : null,
                 ),
                 child: Row(
                   children: [
                     Container(
-                      width: 10,
-                      height: 10,
+                      width: 11,
+                      height: 11,
                       decoration: BoxDecoration(
                         color: color,
                         shape: BoxShape.circle,
+                        boxShadow: widget.clayStyle
+                            ? [
+                                BoxShadow(
+                                  color: color.withValues(alpha: 0.45),
+                                  blurRadius: 4,
+                                  offset: const Offset(1, 2),
+                                ),
+                              ]
+                            : null,
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -162,14 +252,19 @@ class _CategoryDonutChartState extends State<CategoryDonutChart> {
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall?.copyWith(
                           fontWeight:
-                              isSelected ? FontWeight.w700 : FontWeight.w500,
+                              isSelected ? FontWeight.w700 : FontWeight.w600,
+                          color: widget.clayStyle
+                              ? const Color(0xFF1E293B)
+                              : null,
                         ),
                       ),
                     ),
                     Text(
                       '${s.percent.toStringAsFixed(2)}%',
                       style: theme.textTheme.bodySmall?.copyWith(
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w800,
+                        color:
+                            widget.clayStyle ? const Color(0xFF1E293B) : null,
                         fontFeatures: AppTheme.tabularFigures,
                       ),
                     ),
@@ -190,23 +285,25 @@ class _DonutPainter extends CustomPainter {
     required this.palette,
     required this.selectedIndex,
     required this.trackColor,
+    this.clayStyle = false,
   });
 
   final List<DonutSliceData> slices;
   final List<Color> palette;
   final int? selectedIndex;
   final Color trackColor;
+  final bool clayStyle;
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final radius = (math.min(size.width, size.height) / 2) - 14;
+    final radius = (math.min(size.width, size.height) / 2) - 18;
     final rect = Rect.fromCircle(center: center, radius: radius);
 
     final trackPaint = Paint()
       ..color = trackColor
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 22;
+      ..strokeWidth = clayStyle ? 24 : 22;
     canvas.drawCircle(center, radius, trackPaint);
 
     final total = slices.fold<double>(
@@ -216,7 +313,7 @@ class _DonutPainter extends CustomPainter {
     if (total <= 0) return;
 
     double startAngle = -math.pi / 2;
-    const gap = 0.035;
+    final gap = clayStyle ? 0.08 : 0.035;
 
     for (var i = 0; i < slices.length; i++) {
       final slice = slices[i];
@@ -229,8 +326,8 @@ class _DonutPainter extends CustomPainter {
       final paint = Paint()
         ..color = isDimmed ? color.withValues(alpha: 0.35) : color
         ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.butt
-        ..strokeWidth = isSelected ? 26 : 22;
+        ..strokeCap = clayStyle ? StrokeCap.round : StrokeCap.butt
+        ..strokeWidth = isSelected ? (clayStyle ? 28 : 26) : (clayStyle ? 24 : 22);
 
       canvas.drawArc(rect, startAngle, sweep, false, paint);
       startAngle += sweep + gap;
@@ -240,6 +337,7 @@ class _DonutPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _DonutPainter oldDelegate) {
     return oldDelegate.slices != slices ||
-        oldDelegate.selectedIndex != selectedIndex;
+        oldDelegate.selectedIndex != selectedIndex ||
+        oldDelegate.clayStyle != clayStyle;
   }
 }

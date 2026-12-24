@@ -281,6 +281,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
         children: [
           GridView.count(
             crossAxisCount: 2,
+            padding: EdgeInsets.zero,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 10,

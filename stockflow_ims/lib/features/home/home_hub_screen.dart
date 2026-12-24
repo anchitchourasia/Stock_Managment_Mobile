@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/auth/auth_store.dart';
-import '../../core/theme/app_theme.dart';
-import '../../shared/widgets/glass_card.dart';
+import '../../shared/widgets/clay_card.dart';
 
 class _HomeMenuItem {
   const _HomeMenuItem({
@@ -53,14 +52,14 @@ class HomeHubScreen extends StatelessWidget {
         title: 'Dashboard',
         subtitle: 'KPIs, valuation & charts',
         icon: Icons.dashboard_rounded,
-        color: Color(0xFF2563EB), // Royal Blue
+        color: ClayPalette.indigo,
       ),
       const _HomeMenuItem(
         key: 'requests',
         title: 'Requests',
         subtitle: 'Material requests & approvals',
         icon: Icons.assignment_rounded,
-        color: Color(0xFFEA580C), // Rich Orange
+        color: Color(0xFFEA580C),
       ),
       if (authStore.canViewInventory)
         const _HomeMenuItem(
@@ -68,14 +67,14 @@ class HomeHubScreen extends StatelessWidget {
           title: 'Inventory',
           subtitle: 'Item Master, SKUs & QR',
           icon: Icons.inventory_2_rounded,
-          color: Color(0xFF059669), // Rich Emerald
+          color: ClayPalette.emerald,
         ),
       const _HomeMenuItem(
         key: 'returns',
         title: 'Returns',
         subtitle: 'Dept & supplier returns',
         icon: Icons.assignment_return_rounded,
-        color: Color(0xFFDB2777), // Deep Rose
+        color: ClayPalette.pink,
       ),
       if (authStore.canReceiveStock)
         const _HomeMenuItem(
@@ -83,7 +82,7 @@ class HomeHubScreen extends StatelessWidget {
           title: 'Stock IN',
           subtitle: 'FIFO receipts & batch QR',
           icon: Icons.move_to_inbox_rounded,
-          color: Color(0xFFD97706), // Rich Amber
+          color: ClayPalette.amber,
         ),
       if (authStore.canIssueStock)
         const _HomeMenuItem(
@@ -91,7 +90,7 @@ class HomeHubScreen extends StatelessWidget {
           title: 'Dispatch',
           subtitle: 'Issue stock & batch trace',
           icon: Icons.local_shipping_rounded,
-          color: Color(0xFF0284C7), // Ocean Blue
+          color: ClayPalette.sky,
         ),
       if (authStore.canViewAuditLogs)
         const _HomeMenuItem(
@@ -99,54 +98,62 @@ class HomeHubScreen extends StatelessWidget {
           title: 'Audit Logs',
           subtitle: 'Immutable trail & JSON diff',
           icon: Icons.history_edu_rounded,
-          color: Color(0xFF7C3AED), // Royal Violet
+          color: ClayPalette.violet,
         ),
       const _HomeMenuItem(
         key: 'reports',
         title: 'Reports',
         subtitle: 'Ledger, expiry & CSV export',
         icon: Icons.analytics_rounded,
-        color: Color(0xFFE11D48), // Crimson
+        color: ClayPalette.coral,
       ),
       const _HomeMenuItem(
         key: 'profile',
         title: 'Profile',
         subtitle: 'Emp code, role & avatar',
         icon: Icons.person_rounded,
-        color: Color(0xFF0D9488), // Teal
+        color: ClayPalette.teal,
       ),
       const _HomeMenuItem(
         key: 'settings',
         title: 'Settings',
         subtitle: 'About StockFlow & account',
         icon: Icons.settings_rounded,
-        color: Color(0xFF475569), // Slate
+        color: ClayPalette.slate,
       ),
     ];
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 108),
       children: [
-        // Top Identity Glass Card (tap -> Profile)
-        GlassCard(
+        // Top Identity Clay Hero Card (tap -> Profile)
+        ClayCard(
           onTap: () => onNavigateModule('profile'),
-          useBlur: true,
-          accentColor: AppTheme.brandPrimary,
-          padding: const EdgeInsets.all(16),
+          borderRadius: 28,
+          depth: 1.1,
+          padding: const EdgeInsets.all(18),
+          gradientColors: const [
+            Color(0xFF7C8CFF),
+            Color(0xFF5B6CF9),
+            Color(0xFF4452D6),
+          ],
           child: Row(
             children: [
               Container(
-                width: 52,
-                height: 52,
+                width: 56,
+                height: 56,
+                padding: const EdgeInsets.all(3),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(18),
+                  color: Colors.white.withValues(alpha: 0.24),
                   border: Border.all(
-                    color: AppTheme.brandPrimary.withValues(alpha: 0.45),
+                    color: Colors.white.withValues(alpha: 0.72),
+                    width: 1.5,
                   ),
                 ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(15),
+                  borderRadius: BorderRadius.circular(14),
                   child: avatarPath != null
                       ? Image.asset(avatarPath, fit: BoxFit.cover)
                       : Image.asset(
@@ -154,7 +161,7 @@ class HomeHubScreen extends StatelessWidget {
                           fit: BoxFit.cover,
                           errorBuilder: (_, _, _) => const Icon(
                             Icons.person_rounded,
-                            color: AppTheme.brandPrimary,
+                            color: Colors.white,
                           ),
                         ),
                 ),
@@ -170,6 +177,7 @@ class HomeHubScreen extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w800,
+                        color: Colors.white,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -178,11 +186,11 @@ class HomeHubScreen extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+                        color: Colors.white.withValues(alpha: 0.88),
                       ),
                     ),
                     if (roles.isNotEmpty) ...[
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 8),
                       Wrap(
                         spacing: 6,
                         runSpacing: 4,
@@ -191,18 +199,14 @@ class HomeHubScreen extends StatelessWidget {
                             .map(
                               (r) => Container(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 2,
+                                  horizontal: 10,
+                                  vertical: 3,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppTheme.brandPrimary.withValues(
-                                    alpha: 0.16,
-                                  ),
+                                  color: Colors.white.withValues(alpha: 0.24),
                                   borderRadius: BorderRadius.circular(999),
                                   border: Border.all(
-                                    color: AppTheme.brandPrimary.withValues(
-                                      alpha: 0.35,
-                                    ),
+                                    color: Colors.white.withValues(alpha: 0.50),
                                   ),
                                 ),
                                 child: Text(
@@ -210,7 +214,7 @@ class HomeHubScreen extends StatelessWidget {
                                   style: const TextStyle(
                                     fontSize: 10,
                                     fontWeight: FontWeight.w800,
-                                    color: AppTheme.brandPrimary,
+                                    color: Colors.white,
                                   ),
                                 ),
                               ),
@@ -221,81 +225,94 @@ class HomeHubScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: theme.colorScheme.onSurfaceVariant,
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white.withValues(alpha: 0.20),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.42),
+                  ),
+                ),
+                child: const Icon(
+                  Icons.chevron_right_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 22),
 
-        // Section Header (white on black background)
-        Row(
-          children: [
-            Text(
-              'Explore Modules',
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: Colors.white,
+        // Section Header (dark slate on light clay background)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: Row(
+            children: [
+              Text(
+                'Explore Modules',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: ClayPalette.inkPrimary,
+                ),
               ),
-            ),
-            const Spacer(),
-            Text(
-              '${menus.length} sections',
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: const Color(0xFF94A3B8),
+              const Spacer(),
+              ClayPill(
+                label: '${menus.length} sections',
+                color: ClayPalette.indigo,
+                softBg: ClayPalette.indigoSoft,
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
 
-        // All Menus as Interactive Glass Card Widgets
+        // All Menus as Interactive Clay Card Widgets
         GridView.count(
           crossAxisCount: 2,
+          padding: EdgeInsets.zero,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: 1.32,
+          mainAxisSpacing: 14,
+          crossAxisSpacing: 14,
+          childAspectRatio: 1.24,
           children: menus
               .map(
-                (m) => GlassCard(
+                (m) => ClayCard(
                   onTap: () => onNavigateModule(m.key),
                   accentColor: m.color,
-                  borderRadius: 22,
-                  padding: const EdgeInsets.all(14),
+                  borderRadius: 24,
+                  padding: const EdgeInsets.all(15),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Row(
                         children: [
-                          Container(
-                            width: 42,
-                            height: 42,
-                            decoration: BoxDecoration(
-                              color: m.color.withValues(alpha: 0.18),
-                              borderRadius: BorderRadius.circular(13),
-                              border: Border.all(
-                                color: m.color.withValues(alpha: 0.42),
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: m.color.withValues(alpha: 0.22),
-                                  blurRadius: 12,
-                                  offset: const Offset(0, 3),
-                                ),
-                              ],
-                            ),
-                            child: Icon(m.icon, color: m.color, size: 22),
+                          ClayIconBubble(
+                            icon: m.icon,
+                            color: m.color,
+                            size: 44,
+                            iconSize: 22,
                           ),
                           const Spacer(),
-                          Icon(
-                            Icons.arrow_outward_rounded,
-                            size: 16,
-                            color: theme.colorScheme.onSurfaceVariant,
+                          Container(
+                            width: 26,
+                            height: 26,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: ClayPalette.surfaceTint,
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.9),
+                              ),
+                            ),
+                            child: const Icon(
+                              Icons.arrow_outward_rounded,
+                              size: 14,
+                              color: ClayPalette.inkSecondary,
+                            ),
                           ),
                         ],
                       ),
@@ -308,6 +325,7 @@ class HomeHubScreen extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.titleSmall?.copyWith(
                               fontWeight: FontWeight.w800,
+                              color: ClayPalette.inkPrimary,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -316,7 +334,7 @@ class HomeHubScreen extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.labelSmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
+                              color: ClayPalette.inkSecondary,
                             ),
                           ),
                         ],
